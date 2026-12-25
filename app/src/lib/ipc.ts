@@ -99,17 +99,6 @@ function assertContract<T extends { contractVersion: number }>(value: T): T {
   return value;
 }
 
-/**
- * 백엔드(`ai_analyzer.rs`)는 모르는 언어를 받으면 한국어로 답하게 한다.
- * 새 언어가 그쪽에 추가될 때까지 읽을 가능성이 높은 언어로 바꿔 보낸다.
- */
-const AI_LOCALE_FALLBACK: Record<string, string> = {
-  "zh-TW": "zh-CN",
-  es: "en",
-  fr: "en",
-  de: "en",
-};
-
 export const ipc = {
   getOverview: async () => assertContract(await call("get_overview", {})),
   listAssets: () => call("list_assets", {}),
@@ -119,10 +108,7 @@ export const ipc = {
   scanTargetInput: (input: string) => call("scan_target_input", { input }),
   listAiAnalyzers: () => call("list_ai_analyzers", {}),
   deepAnalyzeWithAi: (args: Commands["deep_analyze_with_ai"]["args"]) =>
-    call("deep_analyze_with_ai", {
-      ...args,
-      locale: isDemo ? args.locale : (AI_LOCALE_FALLBACK[args.locale] ?? args.locale),
-    }),
+    call("deep_analyze_with_ai", args),
   listIncidents: () => call("list_incidents", {}),
   getIncident: (id: string) => call("get_incident", { id }),
   resolveIncident: (id: string, contentHash: string, resolution: IncidentResolution) => {

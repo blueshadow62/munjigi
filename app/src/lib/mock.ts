@@ -579,6 +579,55 @@ const DEMO_EXPLANATIONS: Record<string, Record<DemoVerdict, string>> = {
       "1. Zweck: Offenbar ein Server, der ein KI-Tool um Funktionen erweitert.\n2. Risiko: Bei der Installation wird automatisch ein Befehl ausgeführt. Das ist üblich, der Inhalt sollte aber geprüft werden.\n3. Empfehlung: Prüfen Sie Autor und Skript, bevor Sie entscheiden.",
     info: "1. Zweck: Name und Berechtigungen passen offenbar zusammen.\n2. Risiko: Die Zusammenfassung zeigt kein klares Risiko.\n3. Empfehlung: Bestätigen Sie vor der Nutzung die Quelle.",
   },
+  "pt-BR": {
+    blocked:
+      "1. Função: Parece ser uma skill que ajuda com documentos.\n2. Risco: O script de instalação baixa um arquivo remoto e o executa. É pouco provável que seja um falso positivo.\n3. Ação: Não instale.",
+    needs_review:
+      "1. Função: Parece ser um servidor que adiciona recursos a uma ferramenta de IA.\n2. Risco: Um comando é executado automaticamente na instalação. Isso é comum, mas o conteúdo precisa ser verificado.\n3. Ação: Verifique o autor e o script antes de decidir.",
+    info: "1. Função: O nome e as permissões parecem coerentes.\n2. Risco: O resumo não mostra riscos claros.\n3. Ação: Confirme a origem antes de usar.",
+  },
+  ru: {
+    blocked:
+      "1. Назначение: Похоже на навык для работы с документами.\n2. Риск: Скрипт установки загружает удалённый файл и запускает его. Ложное срабатывание маловероятно.\n3. Действие: Не устанавливайте.",
+    needs_review:
+      "1. Назначение: Похоже на сервер, который добавляет функции ИИ-инструменту.\n2. Риск: При установке автоматически выполняется команда. Это обычная практика, но содержимое нужно проверить.\n3. Действие: Проверьте автора и скрипт, затем примите решение.",
+    info: "1. Назначение: Название и разрешения выглядят согласованными.\n2. Риск: В сводке нет явных рисков.\n3. Действие: Проверьте источник перед использованием.",
+  },
+  vi: {
+    blocked:
+      "1. Chức năng: Có vẻ là skill hỗ trợ xử lý tài liệu.\n2. Rủi ro: Script cài đặt tải một tệp từ xa về và chạy tệp đó. Ít có khả năng là cảnh báo nhầm.\n3. Khuyến nghị: Không cài đặt.",
+    needs_review:
+      "1. Chức năng: Có vẻ là máy chủ bổ sung tính năng cho công cụ AI.\n2. Rủi ro: Có lệnh tự động chạy khi cài đặt. Điều này khá phổ biến nhưng cần kiểm tra nội dung.\n3. Khuyến nghị: Kiểm tra tác giả và script rồi hãy quyết định.",
+    info: "1. Chức năng: Tên và quyền có vẻ phù hợp với nhau.\n2. Rủi ro: Bản tóm tắt không cho thấy rủi ro rõ ràng.\n3. Khuyến nghị: Xác nhận nguồn trước khi sử dụng.",
+  },
+  id: {
+    blocked:
+      "1. Fungsi: Tampaknya skill yang membantu pengolahan dokumen.\n2. Risiko: Skrip pemasangan mengunduh file jarak jauh dan menjalankannya. Kecil kemungkinan ini positif palsu.\n3. Tindakan: Jangan dipasang.",
+    needs_review:
+      "1. Fungsi: Tampaknya server yang menambahkan fitur ke alat AI.\n2. Risiko: Ada perintah yang berjalan otomatis saat pemasangan. Ini umum, tetapi isinya perlu diperiksa.\n3. Tindakan: Periksa pembuat dan skripnya, lalu putuskan.",
+    info: "1. Fungsi: Nama dan izinnya tampak sesuai.\n2. Risiko: Ringkasan tidak menunjukkan risiko yang jelas.\n3. Tindakan: Pastikan sumbernya sebelum digunakan.",
+  },
+  it: {
+    blocked:
+      "1. Funzione: Sembra una skill che aiuta con i documenti.\n2. Rischio: Lo script di installazione scarica un file remoto e lo esegue. Un falso positivo è improbabile.\n3. Azione: Non installarla.",
+    needs_review:
+      "1. Funzione: Sembra un server che aggiunge funzioni a uno strumento IA.\n2. Rischio: Un comando viene eseguito automaticamente durante l'installazione. È comune, ma il contenuto va controllato.\n3. Azione: Controlla l'autore e lo script prima di decidere.",
+    info: "1. Funzione: Il nome e le autorizzazioni sembrano coerenti.\n2. Rischio: Il riepilogo non mostra rischi evidenti.\n3. Azione: Verifica l'origine prima dell'uso.",
+  },
+  pl: {
+    blocked:
+      "1. Działanie: Wygląda na skill pomagający w pracy z dokumentami.\n2. Ryzyko: Skrypt instalacyjny pobiera zdalny plik i go uruchamia. Fałszywy alarm jest mało prawdopodobny.\n3. Zalecenie: Nie instaluj.",
+    needs_review:
+      "1. Działanie: Wygląda na serwer, który dodaje funkcje do narzędzia AI.\n2. Ryzyko: Podczas instalacji automatycznie uruchamia się polecenie. To częste, ale trzeba sprawdzić jego treść.\n3. Zalecenie: Sprawdź autora i skrypt, a potem zdecyduj.",
+    info: "1. Działanie: Nazwa i uprawnienia wydają się spójne.\n2. Ryzyko: Podsumowanie nie wskazuje wyraźnego ryzyka.\n3. Zalecenie: Przed użyciem potwierdź źródło.",
+  },
+  tr: {
+    blocked:
+      "1. İşlev: Belgelerle çalışmaya yardımcı olan bir skill gibi görünüyor.\n2. Risk: Kurulum betiği uzak bir dosyayı indirip çalıştırıyor. Yanlış alarm olma olasılığı düşük.\n3. Öneri: Kurmayın.",
+    needs_review:
+      "1. İşlev: Yapay zekâ aracına özellik ekleyen bir sunucu gibi görünüyor.\n2. Risk: Kurulum sırasında otomatik çalışan bir komut var. Bu yaygındır ancak içeriği denetlenmelidir.\n3. Öneri: Geliştiriciyi ve betiği denetledikten sonra karar verin.",
+    info: "1. İşlev: Ad ve izinler birbiriyle uyumlu görünüyor.\n2. Risk: Özette belirgin bir risk görünmüyor.\n3. Öneri: Kullanmadan önce kaynağı doğrulayın.",
+  },
 };
 
 function takeQuarantined(id: string) {

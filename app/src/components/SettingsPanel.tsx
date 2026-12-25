@@ -18,7 +18,7 @@ export function SettingsPanel() {
             <span className="block font-semibold">{t("settings.language")}</span>
             <span className="text-sm text-ink-soft">{t("settings.language.desc")}</span>
           </label>
-          <LanguageSelect id="locale" className="field w-36! shrink-0" />
+          <LanguageSelect id="locale" className="field w-44! shrink-0" />
         </div>
         {policy.isPending ? (
           <div className="px-5">

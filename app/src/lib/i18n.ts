@@ -4,13 +4,35 @@ import de from "../../../locales/de.json";
 import en from "../../../locales/en.json";
 import es from "../../../locales/es.json";
 import fr from "../../../locales/fr.json";
+import id from "../../../locales/id.json";
+import it from "../../../locales/it.json";
 import ja from "../../../locales/ja.json";
 import ko from "../../../locales/ko.json";
+import pl from "../../../locales/pl.json";
+import ptBR from "../../../locales/pt-BR.json";
+import ru from "../../../locales/ru.json";
+import tr from "../../../locales/tr.json";
+import vi from "../../../locales/vi.json";
 import zhCN from "../../../locales/zh-CN.json";
 import zhTW from "../../../locales/zh-TW.json";
 
 export type MessageKey = keyof typeof ko;
-export type Locale = "ko" | "en" | "ja" | "zh-CN" | "zh-TW" | "es" | "fr" | "de";
+export type Locale =
+  | "ko"
+  | "en"
+  | "ja"
+  | "zh-CN"
+  | "zh-TW"
+  | "es"
+  | "fr"
+  | "de"
+  | "pt-BR"
+  | "ru"
+  | "vi"
+  | "id"
+  | "it"
+  | "pl"
+  | "tr";
 
 // Record 타입이 언어 파일 사이의 빠진 키를 typecheck에서 잡는다.
 const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
@@ -22,6 +44,13 @@ const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
   es,
   fr,
   de,
+  "pt-BR": ptBR,
+  ru,
+  vi,
+  id,
+  it,
+  pl,
+  tr,
 };
 
 export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
@@ -33,6 +62,13 @@ export const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "es", label: "Español" },
   { id: "fr", label: "Français" },
   { id: "de", label: "Deutsch" },
+  { id: "pt-BR", label: "Português (BR)" },
+  { id: "ru", label: "Русский" },
+  { id: "vi", label: "Tiếng Việt" },
+  { id: "id", label: "Bahasa Indonesia" },
+  { id: "it", label: "Italiano" },
+  { id: "pl", label: "Polski" },
+  { id: "tr", label: "Türkçe" },
 ];
 
 const STORAGE_KEY = "munjigi.locale";

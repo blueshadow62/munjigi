@@ -97,6 +97,13 @@ pub fn deep_analyze_with_ai(
         "es" => "Spanish",
         "fr" => "French",
         "de" => "German",
+        "pt-BR" => "Brazilian Portuguese",
+        "ru" => "Russian",
+        "vi" => "Vietnamese",
+        "id" => "Indonesian",
+        "it" => "Italian",
+        "pl" => "Polish",
+        "tr" => "Turkish",
         _ => "Korean",
     };
 

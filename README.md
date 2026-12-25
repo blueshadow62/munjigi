@@ -1,12 +1,19 @@
-<p align="center">
+﻿<p align="center">
   <strong>한국어</strong> ·
-  <a href="docs/README.en.md">English (Latchward)</a> ·
-  <a href="docs/README.ja.md">日本語 (ムンジギ)</a> ·
-  <a href="docs/README.zh-CN.md">简体中文 (门吉奇)</a> ·
-  <a href="docs/README.zh-TW.md">繁體中文 (門吉奇)</a> ·
+  <a href="docs/README.en.md">English</a> ·
+  <a href="docs/README.ja.md">日本語</a> ·
+  <a href="docs/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/README.zh-TW.md">繁體中文</a> ·
   <a href="docs/README.es.md">Español</a> ·
   <a href="docs/README.fr.md">Français</a> ·
-  <a href="docs/README.de.md">Deutsch</a>
+  <a href="docs/README.de.md">Deutsch</a> ·
+  <a href="docs/README.pt-BR.md">Português (BR)</a> ·
+  <a href="docs/README.ru.md">Русский</a> ·
+  <a href="docs/README.vi.md">Tiếng Việt</a> ·
+  <a href="docs/README.id.md">Bahasa Indonesia</a> ·
+  <a href="docs/README.it.md">Italiano</a> ·
+  <a href="docs/README.pl.md">Polski</a> ·
+  <a href="docs/README.tr.md">Türkçe</a>
 </p>
 
 # 문지기 · Latchward (Munjigi)

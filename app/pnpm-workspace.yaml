@@ -1,0 +1,5 @@
+onlyBuiltDependencies:
+  - esbuild
+# pnpm 11은 onlyBuiltDependencies 대신 allowBuilds를 읽는다.
+allowBuilds:
+  esbuild: true

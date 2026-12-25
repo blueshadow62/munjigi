@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Minimal capability for Munjigi WebView (no shell, fs, or http plugins exposed)","local":true,"windows":["main"],"permissions":["core:default"]}}

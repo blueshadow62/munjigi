@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #17324d;
+  --color-teal: #2a9d8f;
+  --color-hanji: #fff4dc;
+  --color-amber: #f4a72c;
+  --color-block: #d93a3a;
+  --color-off: #8a9099;
+
+  /* 브랜드 색을 작은 글자에 쓰면 명암비 4.5:1에 못 미쳐 글자용 짙은 색을 따로 둔다. */
+  --color-ink-soft: #4a5d70;
+  --color-teal-deep: #17695f;
+  --color-amber-deep: #825000;
+  --color-block-deep: #b32626;
+  --color-paper: #fffcf5;
+  --color-line: #e2dccd;
+
+  --font-sans: "Pretendard Variable", Pretendard, "Segoe UI Variable Text", "Segoe UI",
+    "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "D2Coding", "Malgun Gothic", monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.55;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* 같은 한자라도 나라마다 글자 모양이 달라 언어별 글꼴을 먼저 쓴다. */
+  :lang(ja) {
+    --font-sans: "Segoe UI Variable Text", "Yu Gothic UI", Meiryo, sans-serif;
+  }
+  :lang(zh-CN) {
+    --font-sans: "Segoe UI Variable Text", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  }
+  :lang(zh-TW) {
+    --font-sans: "Segoe UI Variable Text", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif;
+  }
+  :lang(ja) body,
+  :lang(zh-CN) body,
+  :lang(zh-TW) body {
+    word-break: normal;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-teal-deep);
+    outline-offset: 2px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--color-hanji);
+  }
+  dialog::backdrop {
+    background: rgb(23 50 77 / 0.45);
+  }
+}
+
+@layer components {
+  .hidden-char {
+    display: inline-block;
+    margin-inline: 1px;
+    padding-inline: 4px;
+    border-radius: 3px;
+    background: var(--color-block-deep);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    font-weight: 700;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+  .field {
+    width: 100%;
+    border: 1px solid #9aa5af;
+    border-radius: 6px;
+    background: #fff;
+    padding: 7px 10px;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-block-deep);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

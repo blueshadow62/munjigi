@@ -1,0 +1,19 @@
+[package]
+name = "munjigi-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+hex.workspace = true
+regex.workspace = true
+fancy-regex.workspace = true
+thiserror.workspace = true
+ulid.workspace = true
+walkdir.workspace = true
+ureq.workspace = true
+zip.workspace = true

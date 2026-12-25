@@ -1,0 +1,33 @@
+import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
+import { useI18n } from "../lib/i18n";
+import { Button } from "./ui";
+
+/** 넓은 창에서는 목록과 상세를 나란히, 좁은 창에서는 고른 뒤 상세로 바꿔 보여 준다. */
+export function MasterDetail({
+  list,
+  detail,
+  picked,
+  onBack,
+}: {
+  list: ReactNode;
+  detail: ReactNode;
+  picked: boolean;
+  onBack: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,5fr)_7fr]">
+      <div className={picked ? "max-lg:hidden" : ""}>{list}</div>
+      <div
+        className={`min-w-0 rounded-xl border border-line bg-paper p-5 ${picked ? "" : "max-lg:hidden"}`}
+      >
+        <Button variant="quiet" className="mb-3 -ml-3 lg:hidden" onClick={onBack}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          {t("common.back")}
+        </Button>
+        {detail}
+      </div>
+    </div>
+  );
+}

@@ -82,6 +82,14 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
+  .ds-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+  }
   .hidden-char {
     display: inline-block;
     margin-inline: var(--space-025);
@@ -114,6 +122,10 @@
   button,
   select,
   input.field {
+    min-height: var(--control-height-lg);
+  }
+  .ds-icon-btn {
+    min-width: var(--control-height-lg);
     min-height: var(--control-height-lg);
   }
 }

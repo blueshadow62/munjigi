@@ -80,7 +80,8 @@
 
   --color-border-subtle: #e2dccd;
   --color-border-default: #c9c1ae;
-  --color-border-input: #9aa5af;
+  --color-border-control: #768396;
+  --color-border-input: var(--color-border-control);
   --color-border-strong: #17324d;
 
   --color-text-primary: #17324d;

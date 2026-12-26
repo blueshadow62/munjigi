@@ -1,6 +1,7 @@
+use munjigi_core::github_scan::scan_target_input;
 use munjigi_core::hook_eval::evaluate_hook;
 use munjigi_core::hooks::{munjigi_data_dir, write_spool_event};
-use munjigi_core::{HookAction, PolicySnapshot};
+use munjigi_core::{ActionLevel, HookAction, PolicySnapshot};
 use serde_json::Value;
 use std::io::{self, Read};
 use std::panic;
@@ -10,6 +11,66 @@ fn load_policy_snapshot() -> Option<PolicySnapshot> {
     let path = munjigi_data_dir().join("policy_snapshot.json");
     let raw = std::fs::read_to_string(path).ok()?;
     serde_json::from_str::<PolicySnapshot>(&raw).ok()
+}
+
+fn run_scan_command(args: &[String]) -> i32 {
+    let json_mode = args.iter().any(|a| a == "--json");
+    let target = args
+        .iter()
+        .skip(2)
+        .find(|a| !a.starts_with('-'))
+        .map(|s| s.as_str())
+        .unwrap_or(".");
+
+    match scan_target_input(target) {
+        Ok(detail) => {
+            if json_mode {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&detail).unwrap_or_else(|_| "{}".to_string())
+                );
+            } else {
+                let verdict = match detail.summary.action_level {
+                    ActionLevel::Blocked => "BLOCKED",
+                    ActionLevel::NeedsReview => "NEEDS_REVIEW",
+                    ActionLevel::Info => "NO_KNOWN_ISSUES",
+                };
+                println!(
+                    "[Munjigi Scan] {} | verdict={} | findings={} | hash={}",
+                    detail.summary.name,
+                    verdict,
+                    detail.findings.len(),
+                    &detail.summary.content_hash[..detail.summary.content_hash.len().min(16)]
+                );
+                for f in &detail.findings {
+                    println!(
+                        "  - [{:?}] {} ({}:{}) {}",
+                        f.action_level,
+                        f.rule_id,
+                        f.relative_path.as_deref().unwrap_or("-"),
+                        f.line.unwrap_or(0),
+                        f.excerpt
+                    );
+                }
+                for w in &detail.parse_warnings {
+                    println!("  ! warning: {w}");
+                }
+            }
+            if detail.summary.action_level == ActionLevel::Blocked {
+                2
+            } else {
+                0
+            }
+        }
+        Err(err) => {
+            if json_mode {
+                println!("{}", serde_json::json!({ "error": err }));
+            } else {
+                eprintln!("[Munjigi Scan Error] {err}");
+            }
+            1
+        }
+    }
 }
 
 fn run_hook() -> i32 {
@@ -71,6 +132,16 @@ fn run_hook() -> i32 {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+
+    if args.get(1).map(|s| s.as_str()) == Some("scan") {
+        process::exit(run_scan_command(&args));
+    }
+
+    if args.iter().any(|a| a == "--version" || a == "-V") {
+        println!("munjigi-cli {}", env!("CARGO_PKG_VERSION"));
+        process::exit(0);
+    }
+
     if args.iter().any(|a| a == "--self-test") {
         let decision = evaluate_hook("Read", r#"{"file_path":"C:\\project\\.env"}"#, None);
         println!("{}", serde_json::to_string(&decision).unwrap_or_default());

@@ -49,6 +49,34 @@
 
 ---
 
+## Use as a Vibe-Coding Security Skill & Protocol
+
+You can use this GitHub repository directly as an **AI Agent Skill (`skills/munjigi-security-audit`)** to embed the **Munjigi Security Protocol** and run automated security audits while vibe-coding web apps, mobile apps, or desktop programs.
+
+### 1. Install the Skill
+```bash
+npx skills add blueshadow62/munjigi
+```
+Or point Claude Code, Codex, Cursor, Antigravity, or Gemini CLI directly to `https://github.com/blueshadow62/munjigi` (`skills/munjigi-security-audit/SKILL.md`).
+
+### 2. Two Modes
+- **Protocol Mode (Build Secure-by-Design)**: Ask *"Build this web app following the Munjigi Security Protocol"* to enforce Zero-Trust UI/CSP, Fail-Safe handling, Secret Isolation & Atomic Writes, Path/SSRF/2-Step Delete Guards, and a Pre-Release Gate while coding.
+- **Audit Mode (Security Inspection)**: Ask *"Run a Munjigi security audit on this project (or GitHub URL)"* to execute `munjigi-cli scan` + OWASP/vibe-coding checks and receive a 3-tier (**Blocked / Needs Review / Info**) report with concrete patches.
+
+### 3. CLI Scan & GitHub Action
+```bash
+munjigi-cli scan . --json
+munjigi-cli scan https://github.com/owner/repo
+```
+```yaml
+- uses: blueshadow62/munjigi@main
+  with:
+    target: "."
+    fail-on-blocked: "true"
+```
+
+---
+
 ## Installation & Notes
 - Download the installer for Windows (`Munjigi_*_x64-setup.exe`) or macOS (`.dmg`) from [GitHub Releases](../../../releases).
 - RC builds are unsigned; verify integrity with the published `SHA256SUMS` file. On Windows 11 PCs with Smart App Control enabled, unsigned builds may be blocked (do not disable SAC).

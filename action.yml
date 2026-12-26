@@ -1,0 +1,38 @@
+name: "Munjigi Security Scan"
+description: "Run Munjigi offline static security scanner (built-in MIT ATR rules + hidden Unicode + secret/script checks) on a repository."
+inputs:
+  target:
+    description: "Directory path or GitHub URL to scan"
+    required: false
+    default: "."
+  fail-on-blocked:
+    description: "Fail the workflow when Blocked findings are detected"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Build munjigi-cli
+      shell: bash
+      run: cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml" -p munjigi-cli
+
+    - name: Run Munjigi Security Scan
+      shell: bash
+      run: |
+        CLI="${{ github.action_path }}/target/release/munjigi-cli"
+        if [ -f "${CLI}.exe" ]; then CLI="${CLI}.exe"; fi
+        set +e
+        "$CLI" scan "${{ inputs.target }}"
+        CODE=$?
+        set -e
+        if [ "$CODE" -eq 2 ] && [ "${{ inputs.fail-on-blocked }}" = "true" ]; then
+          echo "::error::Munjigi detected Blocked security findings."
+          exit 2
+        fi
+        if [ "$CODE" -ne 0 ] && [ "$CODE" -ne 2 ]; then
+          exit "$CODE"
+        fi

@@ -49,6 +49,41 @@
 
 ---
 
+## 바이브코딩 보안 스킬 & 문지기 보안 프로토콜로 쓰기
+
+데스크톱 앱(`.exe`/`.dmg`) 설치 없이도, 이 GitHub 링크만으로 **웹앱 · 모바일 앱 · 프로그램을 바이브코딩할 때 문지기 보안 프로토콜과 보안 검사를 바로 적용**할 수 있습니다.
+
+### 1. AI 코딩 에이전트에 스킬 설치 (`skills/munjigi-security-audit`)
+- **CLI로 설치**:
+  ```bash
+  npx skills add blueshadow62/munjigi
+  ```
+- **직접 연결**: Claude Code · Codex · Cursor · Antigravity · Gemini CLI에서 `skills/munjigi-security-audit/SKILL.md`를 스킬로 추가하거나 이 저장소 링크(`https://github.com/blueshadow62/munjigi`)를 전달하세요.
+
+### 2. 두 가지 활용 모드
+- **프로토콜 모드 (개발 시작 시 보안 내장)**:  
+  > *"문지기 보안 프로토콜 적용해서 이 웹앱 만들어줘"*  
+  → 무신뢰 UI/입력 경계(XSS·CSP), 실패 안전("실패를 초록색으로 표시 금지"), 비밀키 격리·원자적 저장, 경로/SSRF/2단계 삭제 가드, 배포 전 게이트 5대 원칙을 코드 작성 규칙으로 자동 강제합니다.
+- **감사 모드 (개발 중·완료 후 전수 검사)**:  
+  > *"문지기로 현재 프로젝트(또는 이 GitHub 링크) 보안 검사해줘"*  
+  → `munjigi-cli scan` + OWASP·바이브코딩 체크리스트(비밀키 노출, `VITE_*`/`NEXT_PUBLIC_*` 유출, XSS·인젝션·SSRF, CORS·인증, 숨은 유니코드·`postinstall`, 프롬프트 인젝션)를 점검하고 **차단함 / 확인 필요 / 참고** 3단계 리포트와 수정 패치를 제시합니다.
+
+### 3. 터미널 스캔 & GitHub Actions 자동 검사
+```bash
+# 로컬 폴더 또는 GitHub URL 즉시 검사 (Blocked 발견 시 종료 코드 2)
+munjigi-cli scan . --json
+munjigi-cli scan https://github.com/owner/repo
+```
+```yaml
+# 내 GitHub 저장소의 PR마다 자동 보안 검사 (GitHub Actions)
+- uses: blueshadow62/munjigi@main
+  with:
+    target: "."
+    fail-on-blocked: "true"
+```
+
+---
+
 ## 설치 및 주의사항
 - [GitHub Releases](../../releases)에서 Windows(`Munjigi_*_x64-setup.exe`) 또는 macOS(`.dmg`) 설치 파일을 내려받으세요.
 - 베타/RC 버전은 코드 서명이 없어 Windows SmartScreen 또는 macOS Gatekeeper 경고가 표시될 수 있습니다. 릴리스에 함께 제공되는 `SHA256SUMS`로 파일 무결성을 확인하세요.

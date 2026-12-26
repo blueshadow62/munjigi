@@ -1831,7 +1831,7 @@ dependencies = [
 
 [[package]]
 name = "munjigi-app"
-version = "1.0.0-rc.3"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "munjigi-core",
@@ -1844,7 +1844,7 @@ dependencies = [
 
 [[package]]
 name = "munjigi-cli"
-version = "1.0.0-rc.3"
+version = "1.0.0"
 dependencies = [
  "munjigi-core",
  "serde",
@@ -1854,7 +1854,7 @@ dependencies = [
 
 [[package]]
 name = "munjigi-core"
-version = "1.0.0-rc.3"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "fancy-regex",

@@ -31,8 +31,25 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 use tauri::menu::{Menu, MenuItem};
-use tauri::tray::TrayIconBuilder;
-use tauri::{Manager, WindowEvent};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, WindowEvent, Wry};
+
+/// Held in app state so the tray icon and its menu live as long as the app.
+struct TrayHandle(#[allow(dead_code)] TrayIcon<Wry>);
+
+/// Tray and single-instance callbacks run inside a native window procedure. Changing the
+/// window from there re-enters WebView2 and can hang the main thread, so the work is queued
+/// from another thread and runs after the callback returns.
+fn show_main_window(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.unminimize();
+            let _ = w.show();
+            let _ = w.set_focus();
+        }
+    });
+}
 
 fn load_policy() -> PolicySnapshot {
     let path = munjigi_data_dir().join("policy_snapshot.json");
@@ -123,7 +140,9 @@ fn read_spool_incidents() -> Vec<IncidentDetail> {
     out
 }
 
-#[tauri::command]
+// Read-only scans use `command(async)`: plain sync commands run on the main thread, and a
+// full skill scan there froze the window, the tray and the single-instance handoff.
+#[tauri::command(async)]
 fn get_overview() -> Overview {
     let (agents, assets) = discover_local_inventory();
     let incidents = read_spool_incidents();
@@ -160,18 +179,18 @@ fn get_overview() -> Overview {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_assets() -> Vec<AssetSummary> {
     let (_agents, assets) = discover_local_inventory();
     assets
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_asset(id: String) -> Result<AssetDetail, String> {
     get_asset_detail(&id).ok_or_else(|| "asset_not_found".to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn scan_local_folder(path: String) -> Result<AssetDetail, String> {
     let p = PathBuf::from(&path);
     if !p.is_dir() {
@@ -215,7 +234,7 @@ fn scan_local_folder(path: String) -> Result<AssetDetail, String> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_incidents() -> Vec<IncidentSummary> {
     read_spool_incidents()
         .into_iter()
@@ -223,7 +242,7 @@ fn list_incidents() -> Vec<IncidentSummary> {
         .collect()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_incident(id: String) -> Result<IncidentDetail, String> {
     read_spool_incidents()
         .into_iter()
@@ -376,7 +395,7 @@ fn approve_asset_hash(asset_id: String, content_hash: String) -> Result<(), Stri
     run_approve_asset_hash(&asset_id, &content_hash)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn scan_exposed_secrets() -> Vec<ExposedSecret> {
     run_scan_secrets()
 }
@@ -386,12 +405,12 @@ fn redact_secrets_in_config(file_path: String) -> Result<RedactionResult, String
     run_redact_secrets(&file_path)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_atr_rule_count() -> usize {
     atr_rule_count()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_pc_posture() -> BTreeMap<String, String> {
     collect_pc_posture()
 }
@@ -401,7 +420,7 @@ fn quarantine_asset(asset_id: String) -> Result<QuarantineEntry, String> {
     run_quarantine_asset(&asset_id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_quarantined() -> Vec<QuarantineEntry> {
     run_list_quarantined()
 }
@@ -423,31 +442,43 @@ fn delete_quarantined_permanently(quarantine_id: String) -> Result<bool, String>
 
 pub fn run() {
     tauri::Builder::default()
+        // Must stay the first plugin: a second launch has to exit before anything else starts.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_main_window(app);
+        }))
         .setup(|app| {
             let open_item = MenuItem::with_id(app, "open", "문지기 열기", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "종료", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_item, &quit_item])?;
 
-            let mut tray_builder = TrayIconBuilder::new()
+            let mut tray_builder = TrayIconBuilder::with_id("main-tray")
                 .menu(&menu)
+                .show_menu_on_left_click(false)
                 .tooltip("문지기 · Latchward")
                 .on_menu_event(|app, event| match event.id.as_ref() {
-                    "open" => {
-                        if let Some(w) = app.get_webview_window("main") {
-                            let _ = w.show();
-                            let _ = w.set_focus();
-                        }
+                    "open" => show_main_window(app),
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| match event {
+                    // React on button release only, because Click fires for press and release.
+                    TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
                     }
-                    "quit" => {
-                        app.exit(0);
-                    }
+                    | TrayIconEvent::DoubleClick {
+                        button: MouseButton::Left,
+                        ..
+                    } => show_main_window(tray.app_handle()),
                     _ => {}
                 });
 
             if let Some(icon) = app.default_window_icon() {
                 tray_builder = tray_builder.icon(icon.clone());
             }
-            let _ = tray_builder.build(app)?;
+            let tray = tray_builder.build(app)?;
+            app.manage(TrayHandle(tray));
             Ok(())
         })
         .on_window_event(|window, event| {

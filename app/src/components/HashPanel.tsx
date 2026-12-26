@@ -20,14 +20,14 @@ function HashRow({ label, hash }: { label: string; hash: string }) {
   };
   return (
     <div className="flex items-start gap-3">
-      <dt className="w-20 shrink-0 pt-0.5 text-sm text-ink-soft">{label}</dt>
-      <dd className="min-w-0 flex-1 font-mono text-[13px] leading-6 break-all">{hash}</dd>
+      <dt className="w-20 shrink-0 pt-0.5 text-(length:--font-size-body-sm) text-ink-soft">{label}</dt>
+      <dd className="min-w-0 flex-1 font-mono text-(length:--font-size-body-sm) leading-6 break-all">{hash}</dd>
       <button
         type="button"
         onClick={copy}
         aria-label={`${t("common.copy")}: ${label}`}
         title={t("common.copy")}
-        className="grid size-7 shrink-0 place-items-center rounded hover:bg-hanji"
+        className="-my-1 grid size-(--control-height-default) shrink-0 place-items-center rounded-(--radius-control) hover:bg-hanji"
       >
         <Copy size={15} aria-hidden="true" />
       </button>
@@ -46,7 +46,7 @@ export function HashPanel({ current, approved }: { current: string; approved: st
           <HashRow label={t("hash.approved")} hash={approved} />
         )}
       </dl>
-      <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold">
+      <p className="mt-2 flex items-center gap-1.5 text-(length:--font-size-body-sm) font-semibold">
         {approved === null ? (
           t("hash.never")
         ) : approved === current ? (

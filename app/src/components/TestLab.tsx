@@ -24,7 +24,7 @@ function Decision({ decision }: { decision: HookDecision }) {
       {decision.action === "allow" ? (
         <>
           {/* 허용은 '안전'이 아니므로 초록색 체크를 쓰지 않는다. */}
-          <span className="inline-flex items-center gap-1 rounded border border-off bg-white px-1.5 py-0.5 text-[13px] leading-tight font-semibold">
+          <span className="inline-flex items-center gap-1 rounded-(--radius-control) border border-off bg-(--color-bg-surface) px-1.5 py-0.5 text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold">
             <Info size={14} aria-hidden="true" />
             {t("lab.allow")}
           </span>
@@ -41,11 +41,11 @@ function Decision({ decision }: { decision: HookDecision }) {
           </p>
         </>
       )}
-      <p className="mt-2 text-sm text-ink-soft">
+      <p className="mt-2 text-(length:--font-size-body-sm) text-ink-soft">
         {decision.ruleId && <span className="font-mono">{decision.ruleId} · </span>}
         {t("lab.elapsed", { n: formatNumber(decision.elapsedUs) })}
       </p>
-      {decision.degraded && <p className="mt-1 text-sm font-semibold">{t("lab.degraded")}</p>}
+      {decision.degraded && <p className="mt-1 text-(length:--font-size-body-sm) font-semibold">{t("lab.degraded")}</p>}
     </>
   );
 }
@@ -65,13 +65,13 @@ export function TestLab() {
 
   return (
     <Section title={t("lab.title")} description={t("lab.desc")}>
-      <div className="grid gap-5 rounded-xl border border-line bg-white p-5 lg:grid-cols-2">
+      <div className="grid gap-4 rounded-(--radius-card) border border-line bg-(--color-bg-surface) p-(--card-padding) lg:grid-cols-2">
         <form onSubmit={submit} className="space-y-3">
           <div className="flex flex-wrap gap-3">
             <label className="w-36">
-              <span className="mb-1 block text-sm font-semibold">{t("lab.tool")}</span>
+              <span className="mb-1 block text-(length:--font-size-body-sm) font-semibold">{t("lab.tool")}</span>
               <select
-                className="field"
+                className="field py-1"
                 value={tool}
                 onChange={(event) => {
                   setTool(event.target.value as Tool);
@@ -84,9 +84,9 @@ export function TestLab() {
               </select>
             </label>
             <label className="min-w-52 flex-1">
-              <span className="mb-1 block text-sm font-semibold">{t("lab.input")}</span>
+              <span className="mb-1 block text-(length:--font-size-body-sm) font-semibold">{t("lab.input")}</span>
               <input
-                className="field font-mono text-sm leading-[23px]"
+                className="field py-1 font-mono"
                 value={input}
                 onChange={(event) => {
                   // 입력을 고친 뒤에도 앞의 결과가 보이면 새 입력의 결과로 오해한다.
@@ -107,13 +107,13 @@ export function TestLab() {
             {t("lab.run")}
           </Button>
           <div>
-            <p className="mb-1 text-sm font-semibold">{t("lab.examples")}</p>
+            <p className="mb-1 text-(length:--font-size-body-sm) font-semibold">{t("lab.examples")}</p>
             <ul className="flex flex-wrap gap-1.5">
               {EXAMPLES.map((example) => (
                 <li key={example.input}>
                   <button
                     type="button"
-                    className="rounded border border-line bg-paper px-2 py-1 text-left font-mono text-[13px] hover:border-ink"
+                    className="min-h-(--control-height-default) rounded-(--radius-control) border border-line bg-paper px-2 py-1 text-left font-mono text-(length:--font-size-body-sm) hover:border-ink"
                     onClick={() => {
                       setTool(example.tool);
                       setInput(example.input);
@@ -127,7 +127,7 @@ export function TestLab() {
             </ul>
           </div>
         </form>
-        <div aria-live="polite" className="rounded-lg bg-[#f7f4ec] p-4">
+        <div aria-live="polite" className="rounded-(--radius-card) bg-(--color-bg-subtle) p-4">
           {test.data ? (
             <Decision decision={test.data} />
           ) : test.isError ? (

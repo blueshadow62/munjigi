@@ -44,11 +44,11 @@ export function ScanDialog({ onClose }: { onClose: () => void }) {
         onClose();
       }}
       aria-labelledby="scan-title"
-      className="m-auto max-h-[88vh] w-[min(680px,calc(100vw-32px))] overflow-auto rounded-xl bg-paper p-6 text-ink shadow-xl"
+      className="m-auto max-h-[88vh] w-[calc(100vw-2*var(--space-200))] max-w-2xl overflow-auto rounded-(--radius-card) bg-paper p-6 text-ink shadow-(--shadow-md)"
     >
-      <div className="mb-5 flex items-start justify-between gap-4">
+      <div className="mb-(--section-gap) flex items-start justify-between gap-4">
         <div>
-          <h2 id="scan-title" className="text-xl font-bold">
+          <h2 id="scan-title" className="text-(length:--font-size-h2) leading-(--line-height-h2) font-bold">
             {scan.data ? t("scan.result") : t("scan.title")}
           </h2>
           <p className="text-ink-soft">{t("scan.desc")}</p>
@@ -57,7 +57,7 @@ export function ScanDialog({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={onClose}
           aria-label={t("common.close")}
-          className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-hanji"
+          className="grid size-(--control-height-default) shrink-0 place-items-center rounded-(--radius-control) hover:bg-hanji"
         >
           <X size={20} aria-hidden="true" />
         </button>
@@ -66,7 +66,7 @@ export function ScanDialog({ onClose }: { onClose: () => void }) {
       {scan.data ? (
         <>
           <AssetDetailView detail={scan.data} />
-          <div className="mt-6 flex justify-end gap-2">
+          <div className="mt-(--section-gap) flex justify-end gap-2">
             <Button
               onClick={() => {
                 scan.reset();
@@ -96,7 +96,7 @@ export function ScanDialog({ onClose }: { onClose: () => void }) {
             ]}
           />
           {unsupported ? (
-            <p className="rounded-lg border border-amber bg-hanji px-4 py-3">
+            <p className="rounded-(--radius-card) border border-amber bg-hanji px-(--card-padding) py-3">
               {t("scan.github.unsupported")}
             </p>
           ) : (
@@ -106,7 +106,7 @@ export function ScanDialog({ onClose }: { onClose: () => void }) {
               </label>
               <input
                 id="scan-target"
-                className="field font-mono text-sm"
+                className="field py-1 font-mono"
                 value={target}
                 onChange={(event) => {
                   setTarget(event.target.value);
@@ -121,7 +121,7 @@ export function ScanDialog({ onClose }: { onClose: () => void }) {
               <p
                 id="scan-hint"
                 role={invalid ? "alert" : undefined}
-                className={`mt-1 text-sm ${invalid ? "font-semibold text-block-deep" : "text-ink-soft"}`}
+                className={`mt-1 text-(length:--font-size-body-sm) ${invalid ? "font-semibold text-block-deep" : "text-ink-soft"}`}
               >
                 {invalid ? t(`scan.${source}.invalid`) : t(`scan.${source}.hint`)}
               </p>

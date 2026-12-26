@@ -29,13 +29,13 @@ export function AnalyzerPanel() {
       ) : analyzers.isError ? (
         <LoadError error={analyzers.error} onRetry={() => void analyzers.refetch()} />
       ) : (
-        <fieldset className="rounded-xl border border-line bg-white">
+        <fieldset className="rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
           <legend className="sr-only">{t("analyzers.choose")}</legend>
           <div className="divide-y divide-line">
             {analyzers.data.map((analyzer) => (
               <label
                 key={analyzer.id}
-                className={`flex items-center gap-3 px-5 py-3 ${analyzer.available ? "cursor-pointer hover:bg-hanji/60" : ""}`}
+                className={`flex items-center gap-3 px-(--card-padding) py-3 ${analyzer.available ? "cursor-pointer hover:bg-(--color-bg-hover)" : ""}`}
               >
                 <input
                   type="radio"
@@ -50,12 +50,12 @@ export function AnalyzerPanel() {
                     <AnalyzerName id={analyzer.id} fallback={analyzer.displayName} />
                   </span>
                   {analyzer.id === effective?.id && (
-                    <span className="ml-2 text-sm text-ink-soft">{t("analyzers.default")}</span>
+                    <span className="ml-2 text-(length:--font-size-body-sm) text-ink-soft">{t("analyzers.default")}</span>
                   )}
                   {analyzer.version && (
-                    <span className="block text-sm text-ink-soft">
+                    <span className="block text-(length:--font-size-body-sm) text-ink-soft">
                       {t("analyzers.version")}:{" "}
-                      <SafeTextView text={analyzer.version} className="font-mono text-[13px]" />
+                      <SafeTextView text={analyzer.version} className="font-mono text-(length:--font-size-body-sm)" />
                     </span>
                   )}
                 </span>
@@ -73,7 +73,7 @@ export function AnalyzerPanel() {
               </label>
             ))}
           </div>
-          <p className="border-t border-line px-5 py-3 text-sm text-ink-soft">
+          <p className="border-t border-line px-(--card-padding) py-3 text-(length:--font-size-body-sm) text-ink-soft">
             {t(effective || preferredId === null ? "analyzers.note" : "deep.preferred_missing")}
           </p>
         </fieldset>

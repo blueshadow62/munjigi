@@ -14,18 +14,18 @@ function QuarantineRow({ entry }: { entry: QuarantineEntry }) {
   const remove = useDeleteQuarantined();
   const [confirming, setConfirming] = useState(false);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 py-4">
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-(--card-padding)">
       <div className="min-w-64 flex-1">
         <p className="font-semibold">
           <SafeTextView text={entry.name} />
         </p>
-        <p className="text-sm text-ink-soft">
+        <p className="text-(length:--font-size-body-sm) text-ink-soft">
           {t(`kind.${entry.kind}`)} · <AgentName id={entry.hostAgent} /> ·{" "}
           {t("quarantine.when")}: {formatDate(entry.quarantinedAt)}
         </p>
-        <p className="text-sm text-ink-soft">
+        <p className="text-(length:--font-size-body-sm) text-ink-soft">
           {t("quarantine.path")}:{" "}
-          <SafeTextView text={entry.originalPath} className="font-mono text-[13px]" />
+          <SafeTextView text={entry.originalPath} className="font-mono text-(length:--font-size-body-sm)" />
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -72,7 +72,7 @@ export function QuarantineList() {
   return (
     <>
       <p className="mb-3 text-ink-soft">{t("quarantine.desc")}</p>
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+      <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
         {quarantined.data.map((entry) => (
           <QuarantineRow key={entry.id} entry={entry} />
         ))}

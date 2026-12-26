@@ -33,13 +33,13 @@ export function SecretsPanel() {
         </Button>
       }
     >
-      <div className="divide-y divide-line rounded-xl border border-line bg-white">
+      <div className="divide-y divide-line rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
         {scan.isError ? (
-          <div className="p-5">
+          <div className="p-(--card-padding)">
             <LoadError error={scan.error} onRetry={() => void scan.refetch()} />
           </div>
         ) : !scan.data ? (
-          <div className="px-5">
+          <div className="px-(--card-padding)">
             {scan.isFetching ? (
               <Loading />
             ) : (
@@ -48,7 +48,7 @@ export function SecretsPanel() {
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 px-(--card-padding) py-3">
               <p role="status" className="flex items-center gap-1.5 font-semibold">
                 {files.length === 0 ? (
                   <>
@@ -66,14 +66,14 @@ export function SecretsPanel() {
                   </>
                 )}
               </p>
-              <p className="text-sm text-ink-soft">
+              <p className="text-(length:--font-size-body-sm) text-ink-soft">
                 {t("home.last_check")}: {formatDate(new Date(scan.dataUpdatedAt).toISOString())}
               </p>
             </div>
             {files.map(([filePath, secrets]) => (
-              <div key={filePath} className="px-5 py-4">
+              <div key={filePath} className="p-(--card-padding)">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="min-w-0 font-mono text-[13px] font-semibold break-all">
+                  <h3 className="min-w-0 font-mono text-(length:--font-size-body-sm) font-semibold break-all">
                     <SafeTextView text={filePath} />
                   </h3>
                   <Button
@@ -94,7 +94,7 @@ export function SecretsPanel() {
                 </div>
                 <ul className="mt-2 space-y-2">
                   {secrets.map((secret) => (
-                    <li key={secret.id} className="text-sm">
+                    <li key={secret.id} className="text-(length:--font-size-body-sm)">
                       <span className="font-semibold">
                         <SafeTextView text={secret.secretKind} />
                       </span>
@@ -104,7 +104,7 @@ export function SecretsPanel() {
                       </span>
                       <SafeTextView
                         text={secret.maskedPreview}
-                        className="block font-mono text-[13px] break-all"
+                        className="block font-mono text-(length:--font-size-body-sm) break-all"
                       />
                     </li>
                   ))}
@@ -112,14 +112,14 @@ export function SecretsPanel() {
               </div>
             ))}
             {files.length > 0 && (
-              <p id="secrets-note" className="bg-hanji px-5 py-3 text-sm">
+              <p id="secrets-note" className="bg-hanji px-(--card-padding) py-3 text-(length:--font-size-body-sm)">
                 {t("secrets.note")}
               </p>
             )}
           </>
         )}
         {backups.length > 0 && (
-          <div className="px-5 py-3 text-sm">
+          <div className="px-(--card-padding) py-3 text-(length:--font-size-body-sm)">
             <ul className="space-y-1">
               {backups.map((backup) => (
                 <li key={backup.backupPath}>
@@ -127,7 +127,7 @@ export function SecretsPanel() {
                   {": "}
                   <SafeTextView
                     text={backup.backupPath}
-                    className="font-mono text-[13px] break-all"
+                    className="font-mono text-(length:--font-size-body-sm) break-all"
                   />
                 </li>
               ))}
@@ -135,7 +135,7 @@ export function SecretsPanel() {
             <p className="mt-1.5 font-semibold">{t("secrets.backup_note")}</p>
           </div>
         )}
-        <p className="px-5 py-3 text-sm text-ink-soft">{t("secrets.scope")}</p>
+        <p className="px-(--card-padding) py-3 text-(length:--font-size-body-sm) text-ink-soft">{t("secrets.scope")}</p>
       </div>
     </Section>
   );
@@ -145,7 +145,7 @@ export function EngineInfo() {
   const { t, formatNumber } = useI18n();
   const count = useAtrRuleCount();
   return (
-    <footer className="border-t border-line pt-4 text-sm text-ink-soft">
+    <footer className="border-t border-line pt-4 text-(length:--font-size-body-sm) text-ink-soft">
       <h2 className="sr-only">{t("engine.title")}</h2>
       <p className="font-semibold text-ink">
         {count.isPending

@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Munjigi (Latchward) Unified Design Tokens
+   Profile B: SaaS Product & Data Dashboard (IBM Carbon + Ant Design)
+   Single Source of Truth: DESIGN.md
+   ========================================================================== */
+
+:root {
+  /* 1. Spacing Scale (4px base / 8px major rhythm) */
+  --space-0: 0px;
+  --space-025: 2px;
+  --space-050: 4px;
+  --space-075: 6px;
+  --space-100: 8px;
+  --space-150: 12px;
+  --space-200: 16px;
+  --space-250: 20px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-800: 64px;
+
+  /* 2. Layout Grid & Container Tokens (Profile B) */
+  --grid-columns: 24;
+  --grid-gutter: var(--space-300);
+  --grid-margin: var(--space-400);
+  --container-max-lg: 1280px;
+  --container-max-xl: 1440px;
+  --sidebar-width: 240px;
+
+  /* 3. Border Radius Scale */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  /* Profile B Semantic Presets */
+  --radius-card: var(--radius-md);
+  --radius-control: var(--radius-sm);
+  --section-gap: var(--space-300);
+  --card-padding: var(--space-200);
+  --control-height-default: var(--control-height-sm);
+
+  /* 4. Typography Scale */
+  --font-family-sans: "Pretendard Variable", "Pretendard", "Segoe UI Variable Text", "Segoe UI",
+    "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --font-family-mono: "Cascadia Mono", "JetBrains Mono", Consolas, "D2Coding", ui-monospace,
+    SFMono-Regular, monospace;
+
+  --font-size-caption: 12px;
+  --font-size-body-sm: 13px;
+  --font-size-body: 14px;
+  --font-size-h3: 16px;
+  --font-size-h2: 20px;
+  --font-size-h1: 24px;
+  --font-size-display: 32px;
+
+  --line-height-display: 1.25;
+  --line-height-h1: 1.33;
+  --line-height-h2: 1.4;
+  --line-height-h3: 1.5;
+  --line-height-body: 1.55;
+  --line-height-caption: 1.4;
+
+  /* 5. Component Sizing Tokens */
+  --control-height-sm: 32px;
+  --control-height-md: 36px;
+  --control-height-lg: 44px;
+
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
+
+  /* 6. Munjigi Semantic Color System (WCAG 2.1 AA >= 4.5:1) */
+  --color-bg-canvas: #fffcf5;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f7f3e8;
+  --color-bg-hover: #f3eee0;
+
+  --color-border-subtle: #e2dccd;
+  --color-border-default: #c9c1ae;
+  --color-border-input: #9aa5af;
+  --color-border-strong: #17324d;
+
+  --color-text-primary: #17324d;
+  --color-text-secondary: #4a5d70;
+  --color-text-muted: #5a6b7c;
+  --color-text-inverse: #ffffff;
+
+  --color-brand-primary: #17324d;
+  --color-brand-hover: #214563;
+  --color-brand-accent: #2a9d8f;
+  --color-brand-accent-deep: #17695f;
+  --color-brand-hanji: #fff4dc;
+
+  --color-tone-ok-bg: #e3f3f0;
+  --color-tone-ok-border: #2a9d8f;
+  --color-tone-review-bg: #fdebc8;
+  --color-tone-review-border: #f4a72c;
+  --color-tone-blocked-bg: #fbe3e1;
+  --color-tone-blocked-border: #d93a3a;
+  --color-tone-off-bg: #e9ebed;
+  --color-tone-off-border: #8a9099;
+
+  --color-danger-hover: #981d1d;
+
+  /* 7. Elevation & Motion */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgba(23, 50, 77, 0.06);
+  --shadow-md: 0 4px 12px rgba(23, 50, 77, 0.08);
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --grid-gutter: var(--space-200);
+    --grid-margin: var(--space-300);
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --grid-columns: 4;
+    --grid-gutter: var(--space-150);
+    --grid-margin: var(--space-200);
+    --control-height-default: var(--control-height-lg);
+  }
+}

@@ -17,14 +17,14 @@ export function DemoBar() {
     await client.invalidateQueries();
   };
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line bg-hanji px-8 py-2 text-sm max-md:px-4">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-line bg-hanji px-(--grid-margin) py-2 text-(length:--font-size-body-sm)">
       <p>
         <strong>{t("demo.label")}</strong> · {t("demo.body")}
       </p>
       <label className="flex items-center gap-2 whitespace-nowrap">
         {t("demo.scenario")}
         <select
-          className="rounded border border-[#9aa5af] bg-white px-2 py-1"
+          className="min-h-(--control-height-default) rounded-(--radius-control) border border-(--color-border-input) bg-(--color-bg-surface) px-2 py-1"
           value={scenario}
           onChange={(event) => void change(event.target.value as DemoScenario)}
         >

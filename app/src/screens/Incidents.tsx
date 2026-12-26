@@ -19,7 +19,7 @@ function EvidenceSummary({ incident }: { incident: IncidentDetail }) {
   const main = findings[0];
   return (
     <section>
-      <h3 className="mb-2 font-bold">{t("incident.summary")}</h3>
+      <h3 className="mb-2 text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("incident.summary")}</h3>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         <dt className="text-ink-soft">{t("incident.what")}</dt>
         <dd>
@@ -46,15 +46,15 @@ function IncidentPane({ id }: { id: string }) {
   const incident = query.data;
   const { summary, findings } = incident;
   return (
-    <div className="space-y-6">
+    <div className="space-y-(--section-gap)">
       <header>
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold">
+          <h2 className="text-(length:--font-size-h2) leading-(--line-height-h2) font-bold">
             <RuleText ruleId={summary.titleRuleId} part="title" params={summary.params} />
           </h2>
           <LevelBadge level={summary.actionLevel} />
         </div>
-        <p className="text-sm text-ink-soft">
+        <p className="text-(length:--font-size-body-sm) text-ink-soft">
           {t(`incident.kind.${summary.kind}`)} · {formatDate(summary.createdAt)} ·{" "}
           <SafeTextView text={summary.titleRuleId} className="font-mono" />
         </p>
@@ -65,7 +65,7 @@ function IncidentPane({ id }: { id: string }) {
 
       {findings.length > 0 && (
         <section>
-          <h3 className="mb-2 font-bold">{t("excerpt.title")}</h3>
+          <h3 className="mb-2 text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("excerpt.title")}</h3>
           <div className="space-y-3">
             {findings.map((finding) => (
               <SafeTextView
@@ -81,13 +81,13 @@ function IncidentPane({ id }: { id: string }) {
 
       {isRealHash(summary.contentHash) && (
         <section>
-          <h3 className="mb-2 font-bold">{t("hash.title")}</h3>
-          <p className="font-mono text-[13px] break-all">{summary.contentHash}</p>
+          <h3 className="mb-2 text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("hash.title")}</h3>
+          <p className="font-mono text-(length:--font-size-body-sm) break-all">{summary.contentHash}</p>
         </section>
       )}
 
-      <section className="border-t border-line pt-5">
-        <h3 className="mb-2.5 font-bold">{t("resolve.title")}</h3>
+      <section className="border-t border-line pt-4">
+        <h3 className="mb-3 text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("resolve.title")}</h3>
         <ResolveActions incident={summary} />
       </section>
     </div>
@@ -143,7 +143,7 @@ export function Incidents() {
                   title={t(tab === "open" ? "incidents.empty" : "incidents.empty_resolved")}
                 />
               ) : (
-                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+                <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
                   {visible.map((incident) => (
                     <li key={incident.id}>
                       <IncidentRow

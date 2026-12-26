@@ -12,30 +12,30 @@ export function SettingsPanel() {
 
   return (
     <Section title={t("settings.title")}>
-      <div className="divide-y divide-line rounded-xl border border-line bg-white">
-        <div className="flex items-center justify-between gap-5 px-5 py-4">
+      <div className="divide-y divide-line rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
+        <div className="flex items-center justify-between gap-4 p-(--card-padding)">
           <label htmlFor="locale">
             <span className="block font-semibold">{t("settings.language")}</span>
-            <span className="text-sm text-ink-soft">{t("settings.language.desc")}</span>
+            <span className="text-(length:--font-size-body-sm) text-ink-soft">{t("settings.language.desc")}</span>
           </label>
-          <LanguageSelect id="locale" className="field w-44! shrink-0" />
+          <LanguageSelect id="locale" className="field w-44! py-1 shrink-0" />
         </div>
         {policy.isPending ? (
-          <div className="px-5">
+          <div className="px-(--card-padding)">
             <Loading />
           </div>
         ) : policy.isError ? (
-          <div className="p-5">
+          <div className="p-(--card-padding)">
             <LoadError error={policy.error} onRetry={() => void policy.refetch()} />
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between gap-5 px-5 py-4">
+            <div className="flex items-center justify-between gap-4 p-(--card-padding)">
               <div>
                 <p id="strict-label" className="font-semibold">
                   {t("settings.strict")}
                 </p>
-                <p id="strict-desc" className="text-sm text-ink-soft">
+                <p id="strict-desc" className="text-(length:--font-size-body-sm) text-ink-soft">
                   {t("settings.strict.desc")}
                 </p>
               </div>
@@ -47,19 +47,22 @@ export function SettingsPanel() {
                 aria-describedby="strict-desc"
                 disabled={patchPolicy.isPending}
                 onClick={() => patchPolicy.mutate({ strictMode: !policy.data.strictMode })}
-                className="group h-7 w-12 shrink-0 rounded-full bg-[#6d7680] p-1 transition-colors disabled:opacity-60 aria-checked:bg-teal-deep"
+                className="group grid min-h-(--control-height-default) shrink-0 place-items-center disabled:opacity-60"
               >
-                <span className="block size-5 rounded-full bg-white transition-transform group-aria-checked:translate-x-5" />
+                {/* 모바일에서 단추 높이가 44px로 늘어도 스위치 모양이 찌그러지지 않게 그림을 안쪽에 둔다. */}
+                <span className="block h-6 w-11 rounded-(--radius-pill) bg-(--color-text-muted) p-0.5 transition-colors group-aria-checked:bg-teal-deep">
+                  <span className="block size-5 rounded-(--radius-pill) bg-(--color-bg-surface) transition-transform group-aria-checked:translate-x-5" />
+                </span>
               </button>
             </div>
-            <div className="px-5 py-4">
+            <div className="p-(--card-padding)">
               <p className="font-semibold">{t("settings.allowed")}</p>
               {policy.data.allowedHashes.length === 0 ? (
-                <p className="text-sm text-ink-soft">{t("settings.allowed.none")}</p>
+                <p className="text-(length:--font-size-body-sm) text-ink-soft">{t("settings.allowed.none")}</p>
               ) : (
                 <ul className="mt-1 max-h-40 space-y-1 overflow-auto">
                   {policy.data.allowedHashes.map((hash) => (
-                    <li key={hash} className="font-mono text-[13px] break-all">
+                    <li key={hash} className="font-mono text-(length:--font-size-body-sm) break-all">
                       <SafeTextView text={hash} />
                     </li>
                   ))}
@@ -100,8 +103,8 @@ export function PcPostureCard() {
       ) : posture.isError ? (
         <LoadError error={posture.error} onRetry={() => void posture.refetch()} />
       ) : (
-        <div className="rounded-xl border border-line bg-white">
-          <p className="border-b border-line px-5 py-3 font-semibold">
+        <div className="rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
+          <p className="border-b border-line px-(--card-padding) py-3 font-semibold">
             {t("pc.summary", {
               attention: count("attention"),
               unknown: count("unknown"),
@@ -112,7 +115,7 @@ export function PcPostureCard() {
             {checks.map(({ id, state }) => {
               const { icon: Icon, className } = POSTURE[state];
               return (
-                <li key={id} className="flex items-center justify-between gap-4 px-5 py-2.5">
+                <li key={id} className="flex items-center justify-between gap-4 px-(--card-padding) py-2">
                   <span>{t(`pc.${id}`)}</span>
                   <span
                     className={`inline-flex shrink-0 items-center gap-1.5 font-semibold ${className}`}

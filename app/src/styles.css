@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @theme {
   --color-ink: #17324d;
@@ -16,9 +17,8 @@
   --color-paper: #fffcf5;
   --color-line: #e2dccd;
 
-  --font-sans: "Pretendard Variable", Pretendard, "Segoe UI Variable Text", "Segoe UI",
-    "Malgun Gothic", system-ui, sans-serif;
-  --font-mono: "Cascadia Mono", Consolas, "D2Coding", "Malgun Gothic", monospace;
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
 }
 
 @layer base {
@@ -31,30 +31,30 @@
     height: 100%;
   }
   body {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    font-size: 15px;
-    line-height: 1.55;
+    background: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
     word-break: keep-all;
     overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
   }
   /* 같은 한자라도 나라마다 글자 모양이 달라 언어별 글꼴을 먼저 쓴다. */
   :lang(ja) {
-    --font-sans: "Segoe UI Variable Text", "Yu Gothic UI", Meiryo, sans-serif;
+    --font-family-sans: "Segoe UI Variable Text", "Yu Gothic UI", Meiryo, sans-serif;
   }
   :lang(zh-CN) {
-    --font-sans: "Segoe UI Variable Text", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-family-sans: "Segoe UI Variable Text", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   }
   :lang(zh-TW) {
-    --font-sans: "Segoe UI Variable Text", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif;
+    --font-family-sans: "Segoe UI Variable Text", "Microsoft JhengHei UI", "Microsoft JhengHei",
+      sans-serif;
   }
   :lang(ja) body,
   :lang(zh-CN) body,
   :lang(zh-TW) body {
     word-break: normal;
-  }
-  body {
-    font-family: var(--font-sans);
   }
   button:not(:disabled),
   select,
@@ -62,11 +62,11 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-teal-deep);
-    outline-offset: 2px;
+    outline: var(--space-025) solid var(--color-brand-accent-deep);
+    outline-offset: var(--space-025);
   }
   .on-ink :focus-visible {
-    outline-color: var(--color-hanji);
+    outline-color: var(--color-brand-hanji);
   }
   dialog::backdrop {
     background: rgb(23 50 77 / 0.45);
@@ -74,28 +74,47 @@
 }
 
 @layer components {
+  .ds-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
   .hidden-char {
     display: inline-block;
-    margin-inline: 1px;
-    padding-inline: 4px;
-    border-radius: 3px;
+    margin-inline: var(--space-025);
+    padding-inline: var(--space-050);
+    border-radius: var(--radius-sm);
     background: var(--color-block-deep);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 0.82em;
+    color: var(--color-text-inverse);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
     font-weight: 700;
-    line-height: 1.45;
+    line-height: var(--line-height-caption);
     white-space: nowrap;
   }
   .field {
     width: 100%;
-    border: 1px solid #9aa5af;
-    border-radius: 6px;
-    background: #fff;
-    padding: 7px 10px;
+    min-height: var(--control-height-default);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-control);
+    background: var(--color-bg-surface);
+    padding: var(--space-050) var(--space-150);
+    font-size: var(--font-size-body);
   }
   .field[aria-invalid="true"] {
     border-color: var(--color-block-deep);
+  }
+}
+
+/* Mobile (< 600px) touch target & spacing safeguards */
+@media (max-width: 599px) {
+  button,
+  select,
+  input.field {
+    min-height: var(--control-height-lg);
   }
 }
 

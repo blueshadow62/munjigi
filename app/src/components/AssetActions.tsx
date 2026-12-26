@@ -20,12 +20,12 @@ export function AssetActions({ detail }: { detail: AssetDetail }) {
   const shared = summary.hostAgent === "shared-agents";
 
   return (
-    <section className="mt-6 border-t border-line pt-5">
-      <h3 className="font-bold">{t("manage.title")}</h3>
-      <p id="manage-desc" className="text-sm text-ink-soft">
+    <section className="mt-(--section-gap) border-t border-line pt-4">
+      <h3 className="text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("manage.title")}</h3>
+      <p id="manage-desc" className="text-(length:--font-size-body-sm) text-ink-soft">
         {t(supported ? "manage.desc" : "manage.unsupported")}
       </p>
-      {supported && shared && <p className="text-sm font-semibold">{t("manage.shared")}</p>}
+      {supported && shared && <p className="text-(length:--font-size-body-sm) font-semibold">{t("manage.shared")}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button
           aria-describedby="manage-desc"

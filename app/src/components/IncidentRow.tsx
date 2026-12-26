@@ -18,13 +18,13 @@ export function IncidentRow({
       type="button"
       onClick={onSelect}
       aria-current={selected || undefined}
-      className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left -outline-offset-2 hover:bg-hanji/60 aria-[current=true]:bg-hanji"
+      className="flex w-full items-start justify-between gap-3 px-(--card-padding) py-3 text-left -outline-offset-2 hover:bg-(--color-bg-hover) aria-[current=true]:bg-hanji"
     >
       <span className="min-w-0">
         <span className="block font-semibold">
           <RuleText ruleId={incident.titleRuleId} part="title" params={incident.params} />
         </span>
-        <span className="block text-sm text-ink-soft">
+        <span className="block text-(length:--font-size-body-sm) text-ink-soft">
           {t(`incident.kind.${incident.kind}`)} · {formatRelative(incident.createdAt)}
         </span>
       </span>

@@ -21,23 +21,23 @@ function History() {
     (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
   );
   return (
-    <div className="max-h-96 overflow-auto rounded-xl border border-line bg-white">
+    <div className="ds-table-scroll max-h-96 overflow-y-auto rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
       <table className="w-full min-w-xl text-left">
-        <thead className="sticky top-0 bg-white text-sm text-ink-soft shadow-[0_1px_0_var(--color-line)]">
+        <thead className="sticky top-0 bg-(--color-bg-subtle) text-(length:--font-size-body-sm) text-ink-soft shadow-[0_1px_0_var(--color-line)]">
           <tr>
-            <th scope="col" className="px-5 py-2.5 font-semibold">{t("history.time")}</th>
-            <th scope="col" className="px-3 py-2.5 font-semibold">{t("history.event")}</th>
-            <th scope="col" className="px-3 py-2.5 font-semibold">{t("history.level")}</th>
-            <th scope="col" className="px-5 py-2.5 font-semibold">{t("history.state")}</th>
+            <th scope="col" className="px-(--card-padding) py-2 font-semibold">{t("history.time")}</th>
+            <th scope="col" className="px-3 py-2 font-semibold">{t("history.event")}</th>
+            <th scope="col" className="px-3 py-2 font-semibold">{t("history.level")}</th>
+            <th scope="col" className="px-(--card-padding) py-2 font-semibold">{t("history.state")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
           {rows.map((incident) => (
-            <tr key={incident.id}>
-              <td className="px-5 py-2.5 text-sm whitespace-nowrap tabular-nums">
+            <tr key={incident.id} className="hover:bg-(--color-bg-hover)">
+              <td className="px-(--card-padding) py-2 text-(length:--font-size-body-sm) whitespace-nowrap ds-tabular">
                 {formatDate(incident.createdAt)}
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-3 py-2">
                 <button
                   type="button"
                   className="text-left font-medium underline-offset-4 hover:underline"
@@ -46,10 +46,10 @@ function History() {
                   <RuleText ruleId={incident.titleRuleId} part="title" params={incident.params} />
                 </button>
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-3 py-2">
                 <LevelBadge level={incident.actionLevel} />
               </td>
-              <td className="px-5 py-2.5 whitespace-nowrap">
+              <td className="px-(--card-padding) py-2 whitespace-nowrap">
                 {t(incident.resolved ? "incidents.resolved" : "incidents.open")}
               </td>
             </tr>
@@ -65,12 +65,12 @@ export function Logs() {
   return (
     <>
       <PageHeader title={t("nav.logs")} description={t("logs.desc")} />
-      <div className="space-y-8">
+      <div className="space-y-(--section-gap)">
         <TestLab />
         <Section title={t("history.title")}>
           <History />
         </Section>
-        <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="grid items-start gap-(--section-gap) lg:grid-cols-2">
           <SettingsPanel />
           <PcPostureCard />
         </div>

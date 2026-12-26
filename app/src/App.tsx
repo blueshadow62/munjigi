@@ -44,7 +44,7 @@ export function App() {
       <Sidebar />
       <main ref={main} className="relative min-w-0 flex-1 overflow-y-auto">
         {isDemo && <DemoBar />}
-        <div className="mx-auto max-w-6xl px-8 py-7 max-md:px-4">
+        <div className="mx-auto max-w-(--container-max-lg) p-(--grid-margin)">
           <ErrorBoundary key={view}>
             <Screen />
           </ErrorBoundary>

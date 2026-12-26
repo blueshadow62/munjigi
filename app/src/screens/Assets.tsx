@@ -42,13 +42,13 @@ function AssetRow({
       type="button"
       onClick={onSelect}
       aria-current={selected || undefined}
-      className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left -outline-offset-2 hover:bg-hanji/60 aria-[current=true]:bg-hanji"
+      className="flex w-full items-start justify-between gap-3 px-(--card-padding) py-3 text-left -outline-offset-2 hover:bg-(--color-bg-hover) aria-[current=true]:bg-hanji"
     >
       <span className="min-w-0">
         <span className="block font-semibold">
           <SafeTextView text={asset.name} />
         </span>
-        <span className="block text-sm text-ink-soft">
+        <span className="block text-(length:--font-size-body-sm) text-ink-soft">
           {t(`kind.${asset.kind}`)} · <AgentName id={asset.hostAgent} />
           {asset.findingsCount > 0 && (
             <> · {t("assets.findings_count", { n: formatNumber(asset.findingsCount) })}</>
@@ -96,7 +96,7 @@ function AssetPane({ id, approvedHash }: { id: string; approvedHash: string | nu
   return (
     <>
       {related && (
-        <div className="mb-5">
+        <div className="mb-(--section-gap)">
           <Button variant="primary" onClick={() => openIncident(related.id)}>
             {t("detail.open_incident")}
           </Button>
@@ -154,7 +154,7 @@ export function Assets() {
         }
       />
       {scanning && <ScanDialog onClose={() => setScanning(false)} />}
-      <div className="mb-5">
+      <div className="mb-(--section-gap)">
         <Segmented
           label={t("assets.tabs")}
           value={tab}
@@ -182,7 +182,7 @@ export function Assets() {
               <div className="mb-3 space-y-2">
                 <input
                   type="search"
-                  className="field"
+                  className="field py-1"
                   placeholder={t("assets.search")}
                   aria-label={t("assets.search")}
                   value={search}
@@ -203,7 +203,7 @@ export function Assets() {
                     label: value === "all" ? t("kind.all") : t(`action.${value}`),
                   }))}
                 />
-                <p role="status" className="text-sm text-ink-soft">
+                <p role="status" className="text-(length:--font-size-body-sm) text-ink-soft">
                   {t("assets.count", {
                     shown: formatNumber(visible.length),
                     total: formatNumber(all.length),
@@ -216,7 +216,7 @@ export function Assets() {
                   action={<Button onClick={reset}>{t("assets.reset")}</Button>}
                 />
               ) : (
-                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+                <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
                   {visible.map((asset) => (
                     <li key={asset.id}>
                       <AssetRow

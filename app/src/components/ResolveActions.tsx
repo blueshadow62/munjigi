@@ -54,7 +54,7 @@ export function ResolveActions({ incident }: { incident: IncidentSummary }) {
 
   if (chosen) {
     return (
-      <div role="group" aria-labelledby="confirm-text" className="rounded-lg bg-hanji p-4">
+      <div role="group" aria-labelledby="confirm-text" className="rounded-(--radius-card) bg-hanji p-4">
         <p id="confirm-text">{t(chosen.description)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
@@ -97,7 +97,7 @@ export function ResolveActions({ incident }: { incident: IncidentSummary }) {
               {t(label)}
             </Button>
             {reason && (
-              <p id={`reason-${resolution}`} className="mt-0.5 text-center text-[13px] text-ink-soft">
+              <p id={`reason-${resolution}`} className="mt-0.5 text-center text-(length:--font-size-body-sm) text-ink-soft">
                 {t(reason)}
               </p>
             )}

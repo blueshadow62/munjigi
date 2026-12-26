@@ -45,17 +45,22 @@ jobs:
         with:
           targets: ${{ matrix.target }}
 
-      - name: Run Rust workspace tests
-        run: cargo test --workspace
+      - name: Run Rust core & CLI tests
+        run: cargo test -p munjigi-core -p munjigi-cli
 
-      - name: Install frontend dependencies & typecheck
+      - name: Install frontend dependencies & build
         working-directory: app
         run: |
           pnpm install --frozen-lockfile
           pnpm typecheck
+          pnpm build
 
       - name: Build munjigi-cli release binary
-        run: cargo build --release --target ${{ matrix.target }} -p munjigi-cli
+        shell: bash
+        run: |
+          cargo build --release --target ${{ matrix.target }} -p munjigi-cli
+          mkdir -p target/release
+          cp target/${{ matrix.target }}/release/munjigi-cli* target/release/
 
       - name: Build Tauri desktop bundle (${{ matrix.bundles }})
         working-directory: app

@@ -51,7 +51,7 @@ export function SafeTextView({
       <pre
         dir="ltr"
         tabIndex={0}
-        className="max-h-72 overflow-auto rounded-md border border-line bg-[#f7f4ec] px-3 py-2.5 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap"
+        className="max-h-72 overflow-auto rounded-(--radius-control) border border-line bg-(--color-bg-subtle) px-3 py-2 font-mono text-(length:--font-size-body-sm) leading-relaxed break-all whitespace-pre-wrap"
       >
         {variant === "block" ? (
           <Segments text={text} />
@@ -65,7 +65,7 @@ export function SafeTextView({
         )}
       </pre>
       {(hidden > 0 || truncated) && (
-        <p className="mt-1.5 flex flex-wrap gap-x-4 text-[13px] text-ink-soft">
+        <p className="mt-1.5 flex flex-wrap gap-x-4 text-(length:--font-size-body-sm) text-ink-soft">
           {hidden > 0 && (
             <span className="font-semibold text-block-deep">
               {t("excerpt.hidden", { n: formatNumber(hidden) })}
@@ -82,7 +82,7 @@ function diffLineClass(line: string) {
   if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("@@")) {
     return "text-ink-soft";
   }
-  if (line.startsWith("+")) return "bg-[#dcf0ea]";
-  if (line.startsWith("-")) return "bg-[#f9dedb]";
+  if (line.startsWith("+")) return "bg-(--color-tone-ok-bg)";
+  if (line.startsWith("-")) return "bg-(--color-tone-blocked-bg)";
   return "";
 }

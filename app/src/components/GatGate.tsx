@@ -1,15 +1,15 @@
 import type { Tone } from "../lib/status";
 
 const FACE: Record<Tone, string> = {
-  ok: "#2A9D8F",
-  review: "#F4A72C",
-  blocked: "#D93A3A",
-  off: "#FFFFFF",
+  ok: "var(--color-tone-ok-border)",
+  review: "var(--color-tone-review-border)",
+  blocked: "var(--color-tone-blocked-border)",
+  off: "var(--color-bg-surface)",
 };
 
 /** A안 '갓을 쓴 문'. 뜻은 곁의 글자가 전하므로 그림은 보조 기술에서 숨긴다. */
 export function GatGate({ tone, className }: { tone: Tone; className?: string }) {
-  const frame = tone === "off" ? "#8A9099" : "#17324D";
+  const frame = tone === "off" ? "var(--color-tone-off-border)" : "var(--color-brand-primary)";
   return (
     <svg viewBox="165 92 694 840" className={className} aria-hidden="true" focusable="false">
       <path d="M410 115q2-13 15-13h174q13 0 15 13l25 210H385z" fill={frame} />
@@ -19,16 +19,16 @@ export function GatGate({ tone, className }: { tone: Tone; className?: string })
       <rect x="237" y="874" width="550" height="48" fill={frame} />
       {tone === "ok" && (
         <>
-          <circle cx="420" cy="557" r="58" fill="#FFF4DC" />
-          <circle cx="604" cy="557" r="58" fill="#FFF4DC" />
-          <circle cx="423" cy="557" r="25" fill="#17324D" />
-          <circle cx="601" cy="557" r="25" fill="#17324D" />
+          <circle cx="420" cy="557" r="58" fill="var(--color-brand-hanji)" />
+          <circle cx="604" cy="557" r="58" fill="var(--color-brand-hanji)" />
+          <circle cx="423" cy="557" r="25" fill="var(--color-brand-primary)" />
+          <circle cx="601" cy="557" r="25" fill="var(--color-brand-primary)" />
         </>
       )}
       {tone === "review" && (
         <>
-          <rect x="478" y="450" width="68" height="230" rx="14" fill="#17324D" />
-          <rect x="478" y="722" width="68" height="68" rx="14" fill="#17324D" />
+          <rect x="478" y="450" width="68" height="230" rx="14" fill="var(--color-brand-primary)" />
+          <rect x="478" y="722" width="68" height="68" rx="14" fill="var(--color-brand-primary)" />
         </>
       )}
       {tone === "blocked" && (
@@ -38,15 +38,15 @@ export function GatGate({ tone, className }: { tone: Tone; className?: string })
           width="594"
           height="122"
           rx="16"
-          fill="#FFF4DC"
-          stroke="#17324D"
+          fill="var(--color-brand-hanji)"
+          stroke="var(--color-brand-primary)"
           strokeWidth="24"
         />
       )}
       {tone === "off" && (
         <>
-          <rect x="362" y="548" width="116" height="26" rx="13" fill="#8A9099" />
-          <rect x="546" y="548" width="116" height="26" rx="13" fill="#8A9099" />
+          <rect x="362" y="548" width="116" height="26" rx="13" fill="var(--color-tone-off-border)" />
+          <rect x="546" y="548" width="116" height="26" rx="13" fill="var(--color-tone-off-border)" />
         </>
       )}
     </svg>

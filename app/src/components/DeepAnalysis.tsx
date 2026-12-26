@@ -28,14 +28,14 @@ function Opinion({ result }: { result: DeepAnalysisResult }) {
         {hasClearVerdict(result) ? (
           <LevelBadge level={result.verdict} />
         ) : (
-          <span className="text-sm font-semibold text-amber-deep">{t("deep.unclear")}</span>
+          <span className="text-(length:--font-size-body-sm) font-semibold text-amber-deep">{t("deep.unclear")}</span>
         )}
-        <span className="text-sm text-ink-soft">
+        <span className="text-(length:--font-size-body-sm) text-ink-soft">
           <AnalyzerName id={result.analyzerId} /> · {formatDate(result.analyzedAt)}
         </span>
       </div>
       <SafeTextView text={result.explanation} variant="block" />
-      <p className="mt-1.5 text-sm text-ink-soft">{t("deep.caution")}</p>
+      <p className="mt-1.5 text-(length:--font-size-body-sm) text-ink-soft">{t("deep.caution")}</p>
     </div>
   );
 }
@@ -58,7 +58,7 @@ function Runner({ analyzer, detail }: { analyzer: AiAnalyzerInfo; detail: AssetD
           {!analysis.isPending && <Sparkles size={16} aria-hidden="true" />}
           {t(analysis.isPending ? "deep.running" : analysis.data ? "deep.again" : "deep.run")}
         </Button>
-        <span className="text-sm text-ink-soft">
+        <span className="text-(length:--font-size-body-sm) text-ink-soft">
           {t("deep.using")}: <AnalyzerName id={analyzer.id} fallback={analyzer.displayName} />
         </span>
       </div>
@@ -81,9 +81,9 @@ export function DeepAnalysis({ detail }: { detail: AssetDetail }) {
   const analyzer = pickAnalyzer(analyzers.data ?? [], preferredId);
 
   return (
-    <section className="mt-6 border-t border-line pt-5">
-      <h3 className="font-bold">{t("deep.title")}</h3>
-      <p className="text-sm text-ink-soft">{t("deep.desc")}</p>
+    <section className="mt-(--section-gap) border-t border-line pt-4">
+      <h3 className="text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("deep.title")}</h3>
+      <p className="text-(length:--font-size-body-sm) text-ink-soft">{t("deep.desc")}</p>
       {analyzers.isPending ? (
         <Loading />
       ) : analyzers.isError ? (

@@ -9,7 +9,7 @@ export function FindingLocation({ finding }: { finding: Finding }) {
   if (!finding.relativePath) return t("incident.no_path");
   return (
     <>
-      <SafeTextView text={finding.relativePath} className="font-mono text-[0.92em]" />
+      <SafeTextView text={finding.relativePath} className="font-mono text-(length:--font-size-body-sm)" />
       {finding.line !== null && (
         <> · {t("incident.where_line", { line: formatNumber(finding.line) })}</>
       )}
@@ -20,7 +20,7 @@ export function FindingLocation({ finding }: { finding: Finding }) {
 export function FindingCard({ finding }: { finding: Finding }) {
   const { t } = useI18n();
   return (
-    <article className="rounded-lg border border-line bg-white p-4">
+    <article className="rounded-(--radius-card) border border-line bg-(--color-bg-surface) p-4">
       <div className="flex items-start justify-between gap-3">
         <h4 className="font-semibold">
           <RuleText ruleId={finding.ruleId} part="title" params={finding.params} />
@@ -36,7 +36,7 @@ export function FindingCard({ finding }: { finding: Finding }) {
         truncated={finding.excerptTruncated}
         className="mt-3"
       />
-      <p className="mt-2 text-[13px] text-ink-soft">
+      <p className="mt-2 text-(length:--font-size-body-sm) text-ink-soft">
         <FindingLocation finding={finding} />
         <br />
         <SafeTextView text={finding.ruleId} className="font-mono" /> ·{" "}

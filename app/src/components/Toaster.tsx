@@ -17,21 +17,21 @@ export function Toaster() {
   }, [toast, dismiss]);
 
   return (
-    <div role="status" className="fixed right-5 bottom-5 z-20 max-w-sm">
+    <div role="status" className="fixed right-(--grid-margin) bottom-(--grid-margin) z-20 max-w-sm max-sm:left-(--grid-margin)">
       {toast && (
-        <div className="on-ink flex items-start gap-2.5 rounded-lg bg-ink px-4 py-3 text-white shadow-lg">
+        <div className="on-ink flex items-start gap-2 rounded-(--radius-card) bg-ink px-(--card-padding) py-3 text-white shadow-(--shadow-md)">
           {toast.tone === "error" ? (
             <TriangleAlert size={18} className="mt-0.5 shrink-0 text-amber" aria-hidden="true" />
           ) : (
             <CircleCheck size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           )}
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="font-semibold">{toast.message}</p>
             {toast.detail && (
-              <SafeTextView text={toast.detail} className="font-mono text-[13px] opacity-85" />
+              <SafeTextView text={toast.detail} className="font-mono text-(length:--font-size-body-sm) opacity-85" />
             )}
           </div>
-          <button type="button" onClick={dismiss} aria-label={t("common.close")} className="mt-0.5">
+          <button type="button" onClick={dismiss} aria-label={t("common.close")} className="-my-1 -mr-2 grid size-(--control-height-default) shrink-0 place-items-center">
             <X size={18} aria-hidden="true" />
           </button>
         </div>

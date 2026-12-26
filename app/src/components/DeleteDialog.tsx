@@ -38,22 +38,22 @@ export function DeleteDialog({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="m-auto w-[min(480px,calc(100vw-32px))] rounded-xl bg-paper p-6 text-ink shadow-xl"
+      className="m-auto w-[calc(100vw-2*var(--space-200))] max-w-lg rounded-(--radius-card) bg-paper p-6 text-ink shadow-(--shadow-md)"
     >
-      <h2 id="delete-title" className="text-xl font-bold">
+      <h2 id="delete-title" className="text-(length:--font-size-h2) leading-(--line-height-h2) font-bold">
         {t("delete.title")}
       </h2>
       <div id="delete-body" className="mt-2 space-y-3">
         <p>{t("delete.body")}</p>
-        <div className="rounded-lg border border-line bg-white px-4 py-3">
+        <div className="rounded-(--radius-card) border border-line bg-(--color-bg-surface) px-(--card-padding) py-3">
           <p className="font-semibold">
             <SafeTextView text={name} />
           </p>
-          <SafeTextView text={path} className="font-mono text-[13px] text-ink-soft" />
+          <SafeTextView text={path} className="font-mono text-(length:--font-size-body-sm) text-ink-soft" />
         </div>
         {shared && <p className="font-semibold">{t("manage.shared")}</p>}
       </div>
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-4 flex justify-end gap-2">
         <Button autoFocus disabled={busy} onClick={onClose}>
           {t("common.cancel")}
         </Button>

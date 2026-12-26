@@ -17,10 +17,10 @@ export function MasterDetail({
 }) {
   const { t } = useI18n();
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,5fr)_7fr]">
+    <div className="grid items-start gap-(--grid-gutter) lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className={picked ? "max-lg:hidden" : ""}>{list}</div>
       <div
-        className={`min-w-0 rounded-xl border border-line bg-paper p-5 ${picked ? "" : "max-lg:hidden"}`}
+        className={`min-w-0 rounded-(--radius-card) border border-line bg-paper p-(--card-padding) ${picked ? "" : "max-lg:hidden"}`}
       >
         <Button variant="quiet" className="mb-3 -ml-3 lg:hidden" onClick={onBack}>
           <ArrowLeft size={16} aria-hidden="true" />

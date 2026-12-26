@@ -59,7 +59,7 @@ function ParseWarning({ warning }: { warning: string }) {
       {split >= 0 && !FIXED_DETAILS.includes(warning.slice(split + 2)) && (
         <>
           {": "}
-          <SafeTextView text={warning.slice(split + 2)} className="font-mono text-[13px]" />
+          <SafeTextView text={warning.slice(split + 2)} className="font-mono text-(length:--font-size-body-sm)" />
         </>
       )}
     </>
@@ -83,15 +83,15 @@ export function AssetDetailView({
   const missing = summary.findingsCount - findings.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-(--section-gap)">
       <header>
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold">
+          <h2 className="text-(length:--font-size-h2) leading-(--line-height-h2) font-bold">
             <SafeTextView text={summary.name} />
           </h2>
           <LevelBadge level={summary.actionLevel} />
         </div>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm">
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-(length:--font-size-body-sm)">
           <dt className="text-ink-soft">{t("assets.filter_kind")}</dt>
           <dd>{t(`kind.${summary.kind}`)}</dd>
           <dt className="text-ink-soft">{t("detail.agent")}</dt>
@@ -118,26 +118,26 @@ export function AssetDetailView({
       {approval}
 
       <section>
-        <h3 className="font-bold">{t("detail.capabilities")}</h3>
-        <p className="text-sm text-ink-soft">{t("detail.capabilities.desc")}</p>
+        <h3 className="text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("detail.capabilities")}</h3>
+        <p className="text-(length:--font-size-body-sm) text-ink-soft">{t("detail.capabilities.desc")}</p>
         {capabilities.length === 0 ? (
           <p className="mt-2">{t("detail.capabilities.none")}</p>
         ) : (
-          <ul className="mt-2.5 divide-y divide-line rounded-lg border border-line bg-white">
+          <ul className="mt-3 divide-y divide-line rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
             {capabilities.map(({ kind, scopes }) => {
               const Icon = CAPABILITY_ICONS[kind];
               return (
-                <li key={kind} className="flex gap-3 px-4 py-2.5">
+                <li key={kind} className="flex gap-3 px-(--card-padding) py-2">
                   <Icon size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="font-semibold">{t(`capability.${kind}`)}</p>
-                    <p className="text-sm text-ink-soft">
+                    <p className="text-(length:--font-size-body-sm) text-ink-soft">
                       {scopes.length === 0
                         ? t("detail.capabilities.no_scope")
                         : scopes.map((scope, index) => (
                             <span key={scope}>
                               {index > 0 && ", "}
-                              <SafeTextView text={scope} className="font-mono text-[13px]" />
+                              <SafeTextView text={scope} className="font-mono text-(length:--font-size-body-sm)" />
                             </span>
                           ))}
                     </p>
@@ -150,11 +150,11 @@ export function AssetDetailView({
       </section>
 
       <section>
-        <h3 className="font-bold">{t("detail.findings")}</h3>
-        <p className="text-sm text-ink-soft">{t("detail.findings.desc")}</p>
-        <div className="mt-2.5 space-y-3">
+        <h3 className="text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("detail.findings")}</h3>
+        <p className="text-(length:--font-size-body-sm) text-ink-soft">{t("detail.findings.desc")}</p>
+        <div className="mt-3 space-y-3">
           {missing > 0 && (
-            <p className="flex gap-2 rounded-lg border border-amber bg-hanji px-4 py-3">
+            <p className="flex gap-2 rounded-(--radius-card) border border-amber bg-hanji px-(--card-padding) py-3">
               <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
               {t("detail.findings.missing", { n: formatNumber(missing) })}
             </p>
@@ -170,7 +170,7 @@ export function AssetDetailView({
 
       {warnings.length > 0 && (
         <section>
-          <h3 className="font-bold">{t("detail.warnings")}</h3>
+          <h3 className="text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("detail.warnings")}</h3>
           <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
             {warnings.map((warning, index) => (
               <li key={index}>
@@ -182,16 +182,16 @@ export function AssetDetailView({
       )}
 
       <section>
-        <h3 className="font-bold">{t(isPackage ? "hash.package.title" : "hash.title")}</h3>
-        <p className="mb-2 text-sm text-ink-soft">
+        <h3 className="text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t(isPackage ? "hash.package.title" : "hash.title")}</h3>
+        <p className="mb-2 text-(length:--font-size-body-sm) text-ink-soft">
           {t(isPackage ? "hash.package.desc" : "hash.desc")}
         </p>
         <HashPanel current={summary.contentHash} approved={summary.approvedHash} />
       </section>
 
       {(isPrecheck || scopes.length > 0) && (
-        <section className="rounded-lg border border-amber bg-hanji px-4 py-3">
-          <h3 className="font-bold">{t("detail.scope")}</h3>
+        <section className="rounded-(--radius-card) border border-amber bg-hanji px-(--card-padding) py-3">
+          <h3 className="text-(length:--font-size-h3) leading-(--line-height-h3) font-bold">{t("detail.scope")}</h3>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             {scopes.map((code) => (
               <li key={code}>

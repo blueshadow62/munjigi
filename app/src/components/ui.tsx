@@ -20,7 +20,7 @@ import { SafeTextView } from "./SafeTextView";
 const LEVELS: Record<ActionLevel, { icon: LucideIcon; className: string }> = {
   blocked: { icon: OctagonX, className: "border-block bg-block text-white" },
   needs_review: { icon: TriangleAlert, className: "border-amber bg-amber text-ink" },
-  info: { icon: Info, className: "border-off bg-white text-ink-soft" },
+  info: { icon: Info, className: "border-off bg-(--color-bg-surface) text-ink-soft" },
 };
 
 export function LevelBadge({ level }: { level: ActionLevel }) {
@@ -28,7 +28,7 @@ export function LevelBadge({ level }: { level: ActionLevel }) {
   const { icon: Icon, className } = LEVELS[level];
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-[13px] leading-tight font-semibold whitespace-nowrap ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-(--radius-control) border px-1.5 py-0.5 text-(length:--font-size-caption) leading-(--line-height-caption) font-semibold whitespace-nowrap ${className}`}
     >
       <Icon size={14} aria-hidden="true" />
       {t(`action.${level}`)}
@@ -46,9 +46,9 @@ export const CAPABILITY_ICONS: Record<CapabilityKind, LucideIcon> = {
 };
 
 const BUTTONS = {
-  primary: "border-ink bg-ink text-white hover:bg-[#214563]",
-  secondary: "border-[#9aa5af] bg-white text-ink hover:border-ink hover:bg-hanji",
-  danger: "border-block-deep bg-block-deep text-white hover:bg-[#981d1d]",
+  primary: "border-ink bg-ink text-white hover:bg-(--color-brand-hover)",
+  secondary: "border-(--color-border-input) bg-(--color-bg-surface) text-ink hover:border-ink hover:bg-hanji",
+  danger: "border-block-deep bg-block-deep text-white hover:bg-(--color-danger-hover)",
   quiet: "border-transparent text-ink underline-offset-4 hover:underline",
 };
 
@@ -67,7 +67,7 @@ export function Button({
     <button
       type="button"
       disabled={disabled || busy}
-      className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTONS[variant]} ${className}`}
+      className={`inline-flex min-h-(--control-height-default) items-center justify-center gap-1.5 rounded-(--radius-control) border px-3 py-1 text-(length:--font-size-body) font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTONS[variant]} ${className}`}
       {...rest}
     >
       {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
@@ -86,9 +86,9 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <header className="mb-(--section-gap) flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="text-(length:--font-size-h1) leading-(--line-height-h1) font-bold">{title}</h1>
         {description && <p className="mt-0.5 text-ink-soft">{description}</p>}
       </div>
       {action}
@@ -109,10 +109,10 @@ export function Section({
 }) {
   return (
     <section>
-      <div className="mb-2.5 flex flex-wrap items-end justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-[17px] font-bold">{title}</h2>
-          {description && <p className="text-sm text-ink-soft">{description}</p>}
+          <h2 className="text-(length:--font-size-h2) leading-(--line-height-h2) font-bold">{title}</h2>
+          {description && <p className="text-(length:--font-size-body-sm) text-ink-soft">{description}</p>}
         </div>
         {action}
       </div>
@@ -134,12 +134,12 @@ export function Loading() {
 export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { t } = useI18n();
   return (
-    <div role="alert" className="rounded-lg border border-amber bg-hanji p-4">
+    <div role="alert" className="rounded-(--radius-card) border border-amber bg-hanji p-4">
       <p className="flex items-center gap-2 font-semibold">
         <TriangleAlert size={18} aria-hidden="true" />
         {t("common.load_failed")}
       </p>
-      <SafeTextView text={errorText(error)} className="mt-1 block font-mono text-[13px]" />
+      <SafeTextView text={errorText(error)} className="mt-1 block font-mono text-(length:--font-size-body-sm)" />
       <Button className="mt-3" onClick={onRetry}>
         {t("common.retry")}
       </Button>
@@ -157,7 +157,7 @@ export function Empty({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-[#c9c1ae] px-5 py-8 text-center">
+    <div className="rounded-(--radius-card) border border-dashed border-(--color-border-default) px-(--card-padding) py-8 text-center">
       <p className="font-semibold">{title}</p>
       {body && <p className="mx-auto mt-1 max-w-prose text-ink-soft">{body}</p>}
       {action && <div className="mt-3">{action}</div>}
@@ -184,7 +184,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className="min-h-8 rounded-md border border-line bg-white px-2.5 text-sm font-medium whitespace-nowrap hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+          className="min-h-(--control-height-default) min-w-(--control-height-default) rounded-(--radius-control) border border-line bg-(--color-bg-surface) px-3 text-(length:--font-size-body) font-medium whitespace-nowrap hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
         >
           {option.label}
         </button>

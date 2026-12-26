@@ -7,8 +7,8 @@ import { Button } from "./ui";
 
 type State = "none" | "pinned" | "changed";
 const FRAMES: Record<State, string> = {
-  none: "border-line bg-white",
-  pinned: "border-teal bg-white",
+  none: "border-line bg-(--color-bg-surface)",
+  pinned: "border-teal bg-(--color-bg-surface)",
   changed: "border-amber bg-hanji",
 };
 
@@ -27,7 +27,7 @@ export function ApprovalPanel({ summary }: { summary: AssetSummary }) {
   const state = stateOf(summary);
 
   return (
-    <section className={`rounded-lg border px-4 py-3 ${FRAMES[state]}`}>
+    <section className={`rounded-(--radius-card) border px-(--card-padding) py-3 ${FRAMES[state]}`}>
       <h3 className="sr-only">{t("approval.title")}</h3>
       <p role="status" className="flex items-start gap-1.5 font-semibold">
         {state === "pinned" && (
@@ -38,7 +38,7 @@ export function ApprovalPanel({ summary }: { summary: AssetSummary }) {
         )}
         <span className={state === "pinned" ? "text-teal-deep" : ""}>{t(`approval.${state}`)}</span>
       </p>
-      <p className="mt-0.5 text-sm text-ink-soft">{t(`approval.${state}.desc`)}</p>
+      <p className="mt-0.5 text-(length:--font-size-body-sm) text-ink-soft">{t(`approval.${state}.desc`)}</p>
       {state !== "pinned" && canApprove && (
         <>
           <Button
@@ -50,7 +50,7 @@ export function ApprovalPanel({ summary }: { summary: AssetSummary }) {
             {!approve.isPending && <Pin size={16} aria-hidden="true" />}
             {t("approval.run")}
           </Button>
-          <p id="approval-note" className="mt-1.5 text-[13px] text-ink-soft">
+          <p id="approval-note" className="mt-1.5 text-(length:--font-size-body-sm) text-ink-soft">
             {t("approval.note")}
           </p>
         </>

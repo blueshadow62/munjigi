@@ -7,7 +7,7 @@ use munjigi_core::hooks::{
     install_claude_code_hook, install_cursor_hook, munjigi_data_dir, uninstall_claude_code_hook,
     uninstall_cursor_hook, SpoolEvent,
 };
-use munjigi_core::inventory::{discover_local_inventory, get_asset_detail};
+use munjigi_core::inventory::{discover_inventory_index, get_asset_detail, InventoryIndex};
 use munjigi_core::posture::collect_pc_posture;
 use munjigi_core::quarantine::{
     delete_asset_permanently as run_delete_asset,
@@ -29,6 +29,8 @@ use munjigi_core::{
 };
 use std::collections::BTreeMap;
 use std::fs;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
 use std::path::PathBuf;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -140,11 +142,67 @@ fn read_spool_incidents() -> Vec<IncidentDetail> {
     out
 }
 
-// Read-only scans use `command(async)`: plain sync commands run on the main thread, and a
-// full skill scan there froze the window, the tray and the single-instance handoff.
-#[tauri::command(async)]
-fn get_overview() -> Overview {
-    let (agents, assets) = discover_local_inventory();
+struct Snapshot {
+    created: Instant,
+    index: InventoryIndex,
+    assets: OnceLock<Vec<AssetSummary>>,
+}
+
+impl Snapshot {
+    fn assets(&self) -> &[AssetSummary] {
+        self.assets.get_or_init(|| self.index.scan())
+    }
+}
+
+type Slot = OnceLock<Arc<Snapshot>>;
+static INVENTORY: Mutex<Option<Arc<Slot>>> = Mutex::new(None);
+
+fn cached_inventory() -> Arc<Snapshot> {
+    // Share in-flight work without holding the mutex during disk I/O.
+    let slot = {
+        let mut cache = INVENTORY.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(snapshot) = cache.as_ref().and_then(|slot| slot.get()) {
+            if snapshot.created.elapsed() >= Duration::from_secs(60) {
+                *cache = None;
+            }
+        }
+        cache.get_or_insert_with(Default::default).clone()
+    };
+    slot.get_or_init(|| {
+        Arc::new(Snapshot {
+            index: discover_inventory_index(),
+            created: Instant::now(),
+            assets: OnceLock::new(),
+        })
+    })
+    .clone()
+}
+
+// Detach the old snapshot even on early returns after a partial mutation.
+struct InvalidateInventoryOnDrop;
+
+impl Drop for InvalidateInventoryOnDrop {
+    fn drop(&mut self) {
+        *INVENTORY.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    }
+}
+
+#[tauri::command]
+async fn get_overview() -> Result<Overview, String> {
+    tauri::async_runtime::spawn_blocking(build_overview)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+fn build_overview() -> Overview {
+    let snapshot = cached_inventory();
+    let agents = snapshot.index.agents.clone();
+    let total_assets_count = snapshot.index.asset_count();
+    if snapshot.assets.get().is_none() {
+        tauri::async_runtime::spawn_blocking(move || {
+            snapshot.assets();
+        });
+    }
     let incidents = read_spool_incidents();
     let policy = load_policy();
     let any_hook = agents.iter().any(|a| a.hook_installed);
@@ -173,25 +231,35 @@ fn get_overview() -> Overview {
         last_health_check_at: Some(Utc::now().to_rfc3339()),
         pending_incidents_count: pending_count,
         blocked_today_count: blocked_count,
-        total_assets_count: assets.len() as u32,
+        total_assets_count,
         prompts_per_1k_calls: 0.0,
         agents,
     }
 }
 
-#[tauri::command(async)]
-fn list_assets() -> Vec<AssetSummary> {
-    let (_agents, assets) = discover_local_inventory();
-    assets
+#[tauri::command]
+async fn list_assets() -> Result<Vec<AssetSummary>, String> {
+    tauri::async_runtime::spawn_blocking(|| cached_inventory().assets().to_vec())
+        .await
+        .map_err(|e| e.to_string())
 }
 
-#[tauri::command(async)]
-fn get_asset(id: String) -> Result<AssetDetail, String> {
-    get_asset_detail(&id).ok_or_else(|| "asset_not_found".to_string())
+#[tauri::command]
+async fn get_asset(id: String) -> Result<AssetDetail, String> {
+    tauri::async_runtime::spawn_blocking(move || get_asset_detail(&id))
+        .await
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "asset_not_found".to_string())
 }
 
-#[tauri::command(async)]
-fn scan_local_folder(path: String) -> Result<AssetDetail, String> {
+#[tauri::command]
+async fn scan_local_folder(path: String) -> Result<AssetDetail, String> {
+    tauri::async_runtime::spawn_blocking(move || scan_folder(path))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn scan_folder(path: String) -> Result<AssetDetail, String> {
     let p = PathBuf::from(&path);
     if !p.is_dir() {
         return Err("target_not_directory".to_string());
@@ -336,6 +404,7 @@ async fn deep_analyze_with_ai(
 
 #[tauri::command]
 fn install_agent_hook(agent_id: String, strict_mode: bool) -> Result<String, String> {
+    let _invalidate = InvalidateInventoryOnDrop;
     let home = std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
         .map(PathBuf::from)
@@ -378,6 +447,7 @@ fn install_agent_hook(agent_id: String, strict_mode: bool) -> Result<String, Str
 
 #[tauri::command]
 fn uninstall_agent_hook(agent_id: String) -> Result<bool, String> {
+    let _invalidate = InvalidateInventoryOnDrop;
     let home = std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
         .map(PathBuf::from)
@@ -392,6 +462,7 @@ fn uninstall_agent_hook(agent_id: String) -> Result<bool, String> {
 
 #[tauri::command]
 fn approve_asset_hash(asset_id: String, content_hash: String) -> Result<(), String> {
+    let _invalidate = InvalidateInventoryOnDrop;
     run_approve_asset_hash(&asset_id, &content_hash)
 }
 
@@ -417,6 +488,7 @@ fn get_pc_posture() -> BTreeMap<String, String> {
 
 #[tauri::command]
 fn quarantine_asset(asset_id: String) -> Result<QuarantineEntry, String> {
+    let _invalidate = InvalidateInventoryOnDrop;
     run_quarantine_asset(&asset_id)
 }
 
@@ -427,16 +499,19 @@ fn list_quarantined() -> Vec<QuarantineEntry> {
 
 #[tauri::command]
 fn restore_quarantined(quarantine_id: String) -> Result<String, String> {
+    let _invalidate = InvalidateInventoryOnDrop;
     run_restore_quarantined(&quarantine_id)
 }
 
 #[tauri::command]
 fn delete_asset_permanently(asset_id: String) -> Result<bool, String> {
+    let _invalidate = InvalidateInventoryOnDrop;
     run_delete_asset(&asset_id)
 }
 
 #[tauri::command]
 fn delete_quarantined_permanently(quarantine_id: String) -> Result<bool, String> {
+    let _invalidate = InvalidateInventoryOnDrop;
     run_delete_quarantined(&quarantine_id)
 }
 

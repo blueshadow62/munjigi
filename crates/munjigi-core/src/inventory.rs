@@ -4,6 +4,7 @@ use crate::types::{
     Capability, CapabilityKind,
 };
 use chrono::Utc;
+use rayon::prelude::*;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -46,108 +47,156 @@ fn has_munjigi_hook(settings_path: &Path) -> bool {
         .unwrap_or(false)
 }
 
-fn scan_skills_root(host_agent: &str, skills_dir: &Path) -> Vec<AssetSummary> {
-    let mut out = Vec::new();
-    let entries = match fs::read_dir(skills_dir) {
-        Ok(e) => e,
-        Err(_) => return out,
+struct Skill {
+    host_agent: &'static str,
+    name: String,
+    path: PathBuf,
+}
+
+fn skills_root(host_agent: &'static str, skills_dir: &Path) -> Vec<Skill> {
+    let Ok(entries) = fs::read_dir(skills_dir) else {
+        return Vec::new();
     };
-    let now = Utc::now().to_rfc3339();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
-        }
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let scan = scan_directory(&path);
-        let action_level = if scan
-            .findings
-            .iter()
-            .any(|f| f.action_level == ActionLevel::Blocked)
-        {
-            ActionLevel::Blocked
-        } else if !scan.findings.is_empty() || !scan.parse_warnings.is_empty() {
-            ActionLevel::NeedsReview
-        } else {
-            ActionLevel::Info
-        };
-        let mut caps: Vec<CapabilityKind> = scan.capabilities.iter().map(|c| c.kind).collect();
-        caps.dedup();
-        let asset_id = format!("{host_agent}:skill:{name}");
-        let approved = crate::remediation::load_approved_hashes().remove(&asset_id);
-        let final_action = if let Some(ref prev) = approved {
-            if prev != &scan.tree_hash && action_level == ActionLevel::Info {
-                ActionLevel::NeedsReview
-            } else {
-                action_level
+    entries
+        .flatten()
+        .filter_map(|entry| {
+            let path = entry.path();
+            if !path.is_dir() {
+                return None;
             }
-        } else {
-            action_level
-        };
-        out.push(AssetSummary {
-            id: asset_id,
-            name,
-            kind: AssetKind::Skill,
-            host_agent: host_agent.to_string(),
-            content_hash: scan.tree_hash,
-            approved_hash: approved,
-            action_level: final_action,
-            capabilities: caps,
-            findings_count: scan.findings.len() as u32,
-            updated_at: now.clone(),
-        });
+            Some(Skill {
+                host_agent,
+                name: entry.file_name().to_string_lossy().into_owned(),
+                path,
+            })
+        })
+        .collect()
+}
+
+/// The overview needs counts and hook state only. Never present unscanned skills as safe.
+pub struct InventoryIndex {
+    pub agents: Vec<AgentCoverage>,
+    skills: Vec<Skill>,
+    servers: Vec<AssetSummary>,
+}
+
+impl InventoryIndex {
+    pub fn asset_count(&self) -> u32 {
+        (self.skills.len() + self.servers.len()) as u32
     }
-    out
+
+    pub fn scan(&self) -> Vec<AssetSummary> {
+        let approvals = crate::remediation::load_approved_hashes();
+        let now = Utc::now().to_rfc3339();
+        let mut assets: Vec<_> = self
+            .skills
+            .par_iter()
+            .map(|skill| {
+                let Skill {
+                    host_agent,
+                    name,
+                    path,
+                } = skill;
+                let scan = scan_directory(path);
+                let action_level = if scan
+                    .findings
+                    .iter()
+                    .any(|f| f.action_level == ActionLevel::Blocked)
+                {
+                    ActionLevel::Blocked
+                } else if !scan.findings.is_empty() || !scan.parse_warnings.is_empty() {
+                    ActionLevel::NeedsReview
+                } else {
+                    ActionLevel::Info
+                };
+                let mut caps: Vec<CapabilityKind> =
+                    scan.capabilities.iter().map(|c| c.kind).collect();
+                caps.dedup();
+                let asset_id = format!("{host_agent}:skill:{name}");
+                let approved = approvals.get(&asset_id).cloned();
+                let final_action = if let Some(ref prev) = approved {
+                    if prev != &scan.tree_hash && action_level == ActionLevel::Info {
+                        ActionLevel::NeedsReview
+                    } else {
+                        action_level
+                    }
+                } else {
+                    action_level
+                };
+                AssetSummary {
+                    id: asset_id,
+                    name: name.clone(),
+                    kind: AssetKind::Skill,
+                    host_agent: host_agent.to_string(),
+                    content_hash: scan.tree_hash,
+                    approved_hash: approved,
+                    action_level: final_action,
+                    capabilities: caps,
+                    findings_count: scan.findings.len() as u32,
+                    updated_at: now.clone(),
+                }
+            })
+            .collect();
+        assets.extend(self.servers.iter().cloned());
+        assets
+    }
 }
 
 /// Discover installed AI agents, hook coverage, and local skills/MCP assets on this PC.
 pub fn discover_local_inventory() -> (Vec<AgentCoverage>, Vec<AssetSummary>) {
+    let index = discover_inventory_index();
+    let assets = index.scan();
+    (index.agents, assets)
+}
+
+pub fn discover_inventory_index() -> InventoryIndex {
     let home = user_home();
-    let mut assets = Vec::new();
+    let mut skills = Vec::new();
+    let mut servers = Vec::new();
 
     // 1. Claude Code
     let claude_dir = home.join(".claude");
     let claude_detected = claude_dir.exists();
     let claude_hook = has_munjigi_hook(&claude_dir.join("settings.json"));
-    let claude_skills = scan_skills_root("claude-code", &claude_dir.join("skills"));
+    let claude_skills = skills_root("claude-code", &claude_dir.join("skills"));
     let claude_count = claude_skills.len() as u32;
-    assets.extend(claude_skills);
+    skills.extend(claude_skills);
 
     // 2. Shared ~/.agents/skills (used by multiple agents)
-    let shared_skills = scan_skills_root("shared-agents", &home.join(".agents").join("skills"));
-    assets.extend(shared_skills);
+    let shared_skills = skills_root("shared-agents", &home.join(".agents").join("skills"));
+    skills.extend(shared_skills);
 
     // 3. Codex
     let codex_dir = home.join(".codex");
     let codex_detected = codex_dir.exists();
     let codex_hook = has_munjigi_hook(&codex_dir.join("hooks.json"));
-    let codex_skills = scan_skills_root("codex", &codex_dir.join("skills"));
+    let codex_skills = skills_root("codex", &codex_dir.join("skills"));
     let codex_count = codex_skills.len() as u32;
-    assets.extend(codex_skills);
+    skills.extend(codex_skills);
 
     // 4. Cursor
     let cursor_dir = home.join(".cursor");
     let cursor_detected = cursor_dir.exists();
     let cursor_hook = has_munjigi_hook(&cursor_dir.join("hooks.json"));
-    let cursor_skills = scan_skills_root("cursor", &cursor_dir.join("skills"));
+    let cursor_skills = skills_root("cursor", &cursor_dir.join("skills"));
     let cursor_count = cursor_skills.len() as u32;
-    assets.extend(cursor_skills);
+    skills.extend(cursor_skills);
 
     // 5. Gemini / Antigravity
     let gemini_dir = home.join(".gemini");
     let gemini_detected = gemini_dir.exists();
-    let gemini_skills = scan_skills_root("gemini-cli", &gemini_dir.join("config").join("skills"));
+    let gemini_skills = skills_root("gemini-cli", &gemini_dir.join("config").join("skills"));
     let gemini_count = gemini_skills.len() as u32;
-    assets.extend(gemini_skills);
+    skills.extend(gemini_skills);
 
     // 6. Claude Desktop MCP config check
     let claude_desktop_cfg = claude_desktop_config_path(&home);
     if let Ok(raw) = fs::read_to_string(&claude_desktop_cfg) {
         if let Ok(json) = serde_json::from_str::<serde_json::Value>(&raw) {
-            if let Some(servers) = json.get("mcpServers").and_then(|m| m.as_object()) {
+            if let Some(configured) = json.get("mcpServers").and_then(|m| m.as_object()) {
                 let now = Utc::now().to_rfc3339();
-                for (name, _) in servers {
-                    assets.push(AssetSummary {
+                for name in configured.keys() {
+                    servers.push(AssetSummary {
                         id: format!("claude-desktop:mcp:{name}"),
                         name: name.clone(),
                         kind: AssetKind::McpServer,
@@ -199,7 +248,11 @@ pub fn discover_local_inventory() -> (Vec<AgentCoverage>, Vec<AssetSummary>) {
         },
     ];
 
-    (coverage, assets)
+    InventoryIndex {
+        agents: coverage,
+        skills,
+        servers,
+    }
 }
 
 /// Resolve an asset ID back to its local directory and return full capabilities & findings.
@@ -216,7 +269,11 @@ pub fn get_asset_detail(id: &str) -> Option<AssetDetail> {
             "shared-agents" => home.join(".agents").join("skills").join(name),
             "codex" => home.join(".codex").join("skills").join(name),
             "cursor" => home.join(".cursor").join("skills").join(name),
-            "gemini-cli" => home.join(".gemini").join("config").join("skills").join(name),
+            "gemini-cli" => home
+                .join(".gemini")
+                .join("config")
+                .join("skills")
+                .join(name),
             _ => return None,
         };
         if !dir.is_dir() {

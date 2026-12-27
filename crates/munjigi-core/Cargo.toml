@@ -17,3 +17,4 @@ ulid.workspace = true
 walkdir.workspace = true
 ureq.workspace = true
 zip.workspace = true
+rayon = "1"

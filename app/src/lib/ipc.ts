@@ -12,6 +12,7 @@ import {
   type IncidentSummary,
   type Overview,
   type PolicySnapshot,
+  type PromoteSkillArgs,
   type QuarantineEntry,
   type RedactionResult,
 } from "../bindings";
@@ -44,6 +45,7 @@ export interface Commands {
   install_agent_hook: { args: { agentId: string; strictMode: boolean }; result: string };
   /** 제거할 연결이 없었으면 false. */
   uninstall_agent_hook: { args: { agentId: string }; result: boolean };
+  promote_skill_to_global: { args: PromoteSkillArgs; result: string };
   quarantine_asset: { args: { assetId: string }; result: QuarantineEntry };
   list_quarantined: { args: Record<string, never>; result: QuarantineEntry[] };
   /** 되돌려 놓은 경로를 돌려준다. */
@@ -133,6 +135,7 @@ export const ipc = {
     return call("install_agent_hook", { agentId, strictMode });
   },
   uninstallAgentHook: (agentId: string) => call("uninstall_agent_hook", { agentId }),
+  promoteSkillToGlobal: (args: PromoteSkillArgs) => call("promote_skill_to_global", args),
   quarantineAsset: (assetId: string) => call("quarantine_asset", { assetId }),
   listQuarantined: () => call("list_quarantined", {}),
   restoreQuarantined: (quarantineId: string) => call("restore_quarantined", { quarantineId }),

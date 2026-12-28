@@ -100,6 +100,21 @@ function dropAsset(client: QueryClient, id: string) {
   client.setQueryData<AssetSummary[]>(["assets"], (list) => list?.filter((a) => a.id !== id));
 }
 
+export const usePromoteSkill = () =>
+  useAction(
+    ipc.promoteSkillToGlobal,
+    (path) => ({ key: "promote.done", detail: path }),
+    (client, { assetId, copyOnly }) => {
+      client.setQueryData<AssetSummary[]>(["assets"], (list) => {
+        const source = list?.find((item) => item.id === assetId);
+        if (!source || !list) return list;
+        const id = "shared-agents:skill:" + source.name;
+        const global = { ...source, hostAgent: "shared-agents", id };
+        return [...list.filter((item) => item.id !== id && (copyOnly || item.id !== assetId)), global];
+      });
+    },
+  );
+
 export const useQuarantineAsset = () =>
   useAction(ipc.quarantineAsset, "manage.quarantine_done", dropAsset);
 

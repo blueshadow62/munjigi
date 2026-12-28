@@ -687,6 +687,18 @@ const handlers: CommandHandlers = {
     setHook(agentId, false);
     return true;
   },
+  promote_skill_to_global: ({ assetId, copyOnly }) => {
+    const asset = findOrThrow(assets, assetId, "skill_dir_not_found");
+    const { name, kind, hostAgent } = asset.summary;
+    if (kind !== "skill") throw new Error("invalid_skill_asset_id");
+    if (hostAgent === "shared-agents") throw new Error("already_global_skill");
+    const id = "shared-agents:skill:" + name;
+    if (assets.some((a) => a.summary.id === id)) throw new Error("global_skill_already_exists");
+    const sourceLabel = "~/.agents/skills/" + name;
+    const global = { ...asset, sourceLabel, summary: { ...asset.summary, id, hostAgent: "shared-agents" } };
+    assets = [...assets.filter((a) => copyOnly || a !== asset), global];
+    return sourceLabel;
+  },
   quarantine_asset: ({ assetId }) => quarantine(assetId),
   list_quarantined: () => quarantined.map((q) => q.entry),
   restore_quarantined: ({ quarantineId }) => {

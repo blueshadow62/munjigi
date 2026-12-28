@@ -487,6 +487,16 @@ fn get_pc_posture() -> BTreeMap<String, String> {
 }
 
 #[tauri::command]
+async fn promote_skill_to_global(asset_id: String, copy_only: bool) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _invalidate = InvalidateInventoryOnDrop;
+        munjigi_core::quarantine::promote_skill_to_global(&asset_id, copy_only)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 fn quarantine_asset(asset_id: String) -> Result<QuarantineEntry, String> {
     let _invalidate = InvalidateInventoryOnDrop;
     run_quarantine_asset(&asset_id)
@@ -580,6 +590,7 @@ pub fn run() {
             set_policy,
             install_agent_hook,
             uninstall_agent_hook,
+            promote_skill_to_global,
             quarantine_asset,
             list_quarantined,
             restore_quarantined,

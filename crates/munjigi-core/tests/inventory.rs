@@ -1,6 +1,9 @@
 use munjigi_core::{
     inventory::{discover_inventory_index, discover_local_inventory},
-    quarantine::{delete_asset_permanently, quarantine_asset, restore_quarantined},
+    quarantine::{
+        delete_asset_permanently, promote_skill_to_global, quarantine_asset, restore_quarantined,
+    },
+    remediation::{approve_asset_hash, load_approved_hashes},
     scanner::{hash_directory, scan_directory},
     ActionLevel,
 };
@@ -51,6 +54,13 @@ fn scan_budget_preserves_hash_coverage_and_manifest() {
 
 #[test]
 fn info_skill_lifecycle() {
+    if !in_private_home("info_skill_lifecycle") {
+        return;
+    }
+    test_info_skill();
+}
+
+fn in_private_home(test: &str) -> bool {
     // Run with a private home in a separate process, including the quarantine store.
     if std::env::var_os("MUNJIGI_TEST_CHILD").is_none() {
         let home = std::env::temp_dir().join(Ulid::new().to_string());
@@ -67,13 +77,17 @@ fn info_skill_lifecycle() {
         }
         let result = cmd
             .env("MUNJIGI_TEST_CHILD", "1")
-            .args(["--exact", "info_skill_lifecycle"])
+            .args(["--exact", test])
             .status()
             .unwrap();
         fs::remove_dir_all(home).unwrap();
         assert!(result.success());
-        return;
+        return false;
     }
+    true
+}
+
+fn test_info_skill() {
     let dir = std::path::PathBuf::from(std::env::var_os("USERPROFILE").unwrap())
         .join(".codex/skills")
         .join(Ulid::new().to_string());
@@ -90,4 +104,48 @@ fn info_skill_lifecycle() {
     assert!(delete_asset_permanently(id).unwrap());
     assert!(!dir.exists());
     assert!(discover_local_inventory().1.is_empty());
+}
+
+#[test]
+fn promote_move_copy_and_collision() {
+    if !in_private_home("promote_move_copy_and_collision") {
+        return;
+    }
+    let home = std::path::PathBuf::from(std::env::var_os("USERPROFILE").unwrap());
+    for (host, folder, copy_only) in [
+        ("codex", ".codex", false),
+        ("claude-code", ".claude", true),
+        ("cursor", ".cursor", false),
+        ("gemini-cli", ".gemini/config", true),
+    ] {
+        let name = Ulid::new().to_string();
+        let src = home.join(folder).join("skills").join(&name);
+        let dst = home.join(".agents/skills").join(&name);
+        fs::create_dir_all(src.join("docs")).unwrap();
+        fs::write(src.join("docs/test.md"), "updated").unwrap();
+        let id = format!("{host}:skill:{name}");
+        let shared = format!("shared-agents:skill:{name}");
+        approve_asset_hash(&id, "original-hash").unwrap();
+        promote_skill_to_global(&id, copy_only).unwrap();
+        assert_eq!(src.exists(), copy_only);
+        assert_eq!(
+            fs::read_to_string(dst.join("docs/test.md")).unwrap(),
+            "updated"
+        );
+        let approvals = load_approved_hashes();
+        assert_eq!(approvals[&shared], "original-hash");
+        assert_eq!(approvals.contains_key(&id), copy_only);
+        if copy_only {
+            fs::write(src.join("docs/test.md"), "different").unwrap();
+            assert_eq!(
+                promote_skill_to_global(&id, false).unwrap_err(),
+                "global_skill_already_exists"
+            );
+            assert_eq!(
+                fs::read_to_string(dst.join("docs/test.md")).unwrap(),
+                "updated"
+            );
+            assert!(src.exists());
+        }
+    }
 }

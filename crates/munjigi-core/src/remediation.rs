@@ -30,18 +30,30 @@ fn approved_hashes_path() -> PathBuf {
     munjigi_data_dir().join("approved_hashes.json")
 }
 
+pub(crate) static APPROVAL_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+pub(crate) fn read_approvals() -> Result<BTreeMap<String, String>, String> {
+    match fs::read_to_string(approved_hashes_path()) {
+        Ok(body) => serde_json::from_str(&body).map_err(|e| e.to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(BTreeMap::new()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 pub fn load_approved_hashes() -> BTreeMap<String, String> {
-    fs::read_to_string(approved_hashes_path())
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+    read_approvals().unwrap_or_default()
 }
 
 pub fn approve_asset_hash(asset_id: &str, content_hash: &str) -> Result<(), String> {
+    let _guard = APPROVAL_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut map = read_approvals()?;
+    map.insert(asset_id.to_string(), content_hash.to_string());
+    save_approvals(&map)
+}
+
+pub(crate) fn save_approvals(map: &BTreeMap<String, String>) -> Result<(), String> {
     let dir = munjigi_data_dir();
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let mut map = load_approved_hashes();
-    map.insert(asset_id.to_string(), content_hash.to_string());
     let tmp = dir.join("approved_hashes.tmp");
     let body = serde_json::to_string_pretty(&map).map_err(|e| e.to_string())?;
     fs::write(&tmp, body).map_err(|e| e.to_string())?;
@@ -53,11 +65,26 @@ fn secret_patterns() -> &'static Vec<(&'static str, Regex)> {
     static PATS: OnceLock<Vec<(&'static str, Regex)>> = OnceLock::new();
     PATS.get_or_init(|| {
         vec![
-            ("OpenAI / Anthropic API Key", Regex::new(r"sk-[A-Za-z0-9_-]{20,}").unwrap()),
-            ("GitHub Personal Access Token", Regex::new(r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})").unwrap()),
-            ("AWS Access Key ID", Regex::new(r"AKIA[0-9A-Z]{16}").unwrap()),
-            ("Google API Key", Regex::new(r"AIza[0-9A-Za-z_-]{25,}").unwrap()),
-            ("Slack Token", Regex::new(r"xox[baprs]-[0-9A-Za-z-]{10,}").unwrap()),
+            (
+                "OpenAI / Anthropic API Key",
+                Regex::new(r"sk-[A-Za-z0-9_-]{20,}").unwrap(),
+            ),
+            (
+                "GitHub Personal Access Token",
+                Regex::new(r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})").unwrap(),
+            ),
+            (
+                "AWS Access Key ID",
+                Regex::new(r"AKIA[0-9A-Z]{16}").unwrap(),
+            ),
+            (
+                "Google API Key",
+                Regex::new(r"AIza[0-9A-Za-z_-]{25,}").unwrap(),
+            ),
+            (
+                "Slack Token",
+                Regex::new(r"xox[baprs]-[0-9A-Za-z-]{10,}").unwrap(),
+            ),
         ]
     })
 }
@@ -148,7 +175,9 @@ pub fn redact_secrets_in_config(file_path: &str) -> Result<RedactionResult, Stri
         let matches = re.find_iter(&redacted).count() as u32;
         if matches > 0 {
             count += matches;
-            redacted = re.replace_all(&redacted, "[REDACTED_BY_MUNJIGI]").into_owned();
+            redacted = re
+                .replace_all(&redacted, "[REDACTED_BY_MUNJIGI]")
+                .into_owned();
         }
     }
 

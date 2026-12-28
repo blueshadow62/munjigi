@@ -70,6 +70,9 @@ pub fn resolve_skill_dir(asset_id: &str) -> Result<(String, String, PathBuf), St
         _ => return Err(format!("unsupported_host: {host}")),
     };
     let target = root.join(name);
+    if is_link(&root)? || is_link(&target)? {
+        return Err("path_escape_blocked".into());
+    }
     if !target.is_dir() {
         return Err("skill_dir_not_found".to_string());
     }
@@ -81,37 +84,165 @@ pub fn resolve_skill_dir(asset_id: &str) -> Result<(String, String, PathBuf), St
     Ok((host.to_string(), name.to_string(), canon_target))
 }
 
-fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
-    fs::create_dir_all(dst).map_err(|e| e.to_string())?;
-    for entry in WalkDir::new(src).follow_links(false).into_iter().flatten() {
-        let rel = entry
-            .path()
-            .strip_prefix(src)
-            .map_err(|e| e.to_string())?;
-        let out = dst.join(rel);
-        if entry.file_type().is_dir() {
-            fs::create_dir_all(&out).map_err(|e| e.to_string())?;
-        } else if entry.file_type().is_file() {
-            if let Some(parent) = out.parent() {
-                fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-            }
-            fs::copy(entry.path(), &out).map_err(|e| e.to_string())?;
+fn is_link(path: &Path) -> Result<bool, String> {
+    let meta = match fs::symlink_metadata(path) {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(e.to_string()),
+    };
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const REPARSE_POINT: u32 = 0x400;
+        if meta.file_attributes() & REPARSE_POINT != 0 {
+            return Ok(true);
         }
     }
-    Ok(())
+    Ok(meta.is_symlink())
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    // Reserve a new directory. Never merge trees or overwrite a competing copy.
+    fs::create_dir(dst).map_err(|e| e.to_string())?;
+    let result = (|| -> std::io::Result<()> {
+        for item in WalkDir::new(src)
+            .follow_links(false)
+            .follow_root_links(false)
+            .min_depth(1)
+        {
+            let entry = item?;
+            let out = dst.join(
+                entry
+                    .path()
+                    .strip_prefix(src)
+                    .map_err(std::io::Error::other)?,
+            );
+            if entry.file_type().is_dir() {
+                fs::create_dir(out)?;
+            } else if entry.file_type().is_file() {
+                let mut input = fs::File::open(entry.path())?;
+                let mut output = fs::File::create_new(out)?;
+                std::io::copy(&mut input, &mut output)?;
+                output.set_permissions(input.metadata()?.permissions())?;
+            } else {
+                return Err(std::io::Error::other("unsupported_skill_entry"));
+            }
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_dir_all(dst);
+    }
+    result.map_err(|e| e.to_string())
+}
+
+fn rename_directory(src: &Path, dst: &Path) -> std::io::Result<()> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        use rustix::fs::{renameat_with, RenameFlags, CWD};
+        renameat_with(CWD, src, CWD, dst, RenameFlags::NOREPLACE).map_err(Into::into)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        // Windows does not replace an existing directory on rename.
+        fs::rename(src, dst)
+    }
 }
 
 fn move_dir(src: &Path, dst: &Path) -> Result<(), String> {
     if let Some(parent) = dst.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    if fs::rename(src, dst).is_ok() {
-        return Ok(());
+    match rename_directory(src, dst) {
+        Ok(()) => return Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::CrossesDevices => {}
+        Err(e) => return Err(e.to_string()),
     }
-    // Cross-volume fallback
     copy_dir_recursive(src, dst)?;
-    fs::remove_dir_all(src).map_err(|e| e.to_string())?;
-    Ok(())
+    fs::remove_dir_all(src).map_err(|e| e.to_string())
+}
+
+/// Promote a local skill without granting approval to any new file contents.
+pub fn promote_skill_to_global(asset_id: &str, copy_only: bool) -> Result<String, String> {
+    if asset_id.starts_with("shared-agents:skill:") {
+        return Err("already_global_skill".into());
+    }
+    let (_, name, src) = resolve_skill_dir(asset_id)?;
+    let agents = user_home().join(".agents");
+    let root = agents.join("skills");
+    if is_link(&agents)? || is_link(&root)? {
+        return Err("path_escape_blocked".into());
+    }
+    fs::create_dir_all(&root).map_err(|e| e.to_string())?;
+    let display_path = root.join(&name);
+    let root = fs::canonicalize(root).map_err(|e| e.to_string())?;
+    let dst = root.join(&name);
+    if root.starts_with(&src) || src.starts_with(&root) {
+        return Err("path_escape_blocked".into());
+    }
+    match fs::symlink_metadata(&dst) {
+        Ok(_) => return Err("global_skill_already_exists".into()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e.to_string()),
+    }
+    for item in WalkDir::new(&src)
+        .follow_root_links(false)
+        .follow_links(false)
+    {
+        let entry = item.map_err(|e| e.to_string())?;
+        if is_link(entry.path())? || !(entry.file_type().is_file() || entry.file_type().is_dir()) {
+            return Err("unsupported_skill_entry".into());
+        }
+    }
+    let global_id = format!("shared-agents:skill:{name}");
+    let _guard = crate::remediation::APPROVAL_LOCK
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let mut approvals = crate::remediation::read_approvals()?;
+    let previous = approvals.remove(&global_id);
+    let approved = approvals.get(asset_id).cloned();
+    if let Some(hash) = &approved {
+        approvals.insert(global_id, hash.clone());
+        if !copy_only {
+            approvals.remove(asset_id);
+        }
+    }
+    if copy_only {
+        copy_dir_recursive(&src, &dst)?;
+    } else {
+        move_dir(&src, &dst)?;
+    }
+    if approved.is_some() || previous.is_some() {
+        if let Err(error) = crate::remediation::save_approvals(&approvals) {
+            let undo = if copy_only {
+                fs::remove_dir_all(&dst).map_err(|e| e.to_string())
+            } else {
+                move_dir(&dst, &src)
+            };
+            undo.map_err(|e| format!("promotion_rollback_failed: {error}, {e}"))?;
+            return Err(error);
+        }
+    }
+    Ok(display_path.to_string_lossy().into_owned())
+}
+
+#[cfg(test)]
+mod promotion_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_global_and_unsafe_sources() {
+        for (id, error) in [
+            ("shared-agents:skill:example", "already_global_skill"),
+            ("codex:skill:../example", "unsafe_asset_name"),
+            (r"cursor:skill:foo\bar", "unsafe_asset_name"),
+            ("claude-code:skill:..", "unsafe_asset_name"),
+            ("gemini-cli:mcp:demo", "invalid_skill_asset_id"),
+            ("unknown:skill:demo", "unsupported_host: unknown"),
+        ] {
+            assert_eq!(promote_skill_to_global(id, false).unwrap_err(), error);
+        }
+    }
 }
 
 fn quarantine_root() -> PathBuf {

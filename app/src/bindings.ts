@@ -62,6 +62,11 @@ export interface Finding {
   line: number | null;
 }
 
+export type PromoteSkillArgs = {
+  assetId: string;
+  copyOnly: boolean;
+};
+
 export interface AssetSummary {
   id: string;
   name: string;

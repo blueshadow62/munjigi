@@ -5,6 +5,7 @@ import { deriveProtection, deriveSymbol } from "../lib/status";
 import { useUi, type View } from "../lib/store";
 import { GatGate } from "./GatGate";
 import { LanguageSelect } from "./LanguageSelect";
+import { UsageNotice } from "./UsageNotice";
 
 const NAV: ReadonlyArray<{ view: View; icon: LucideIcon }> = [
   { view: "home", icon: House },
@@ -65,7 +66,9 @@ export function Sidebar() {
       <div className="mt-auto space-y-3 px-4 py-4 max-md:hidden">
         <LanguageSelect className="min-h-(--control-height-default) w-full rounded-(--radius-control) border border-white/40 bg-ink px-3 py-1 text-(length:--font-size-body) text-white" />
         <p className="text-(length:--font-size-body-sm) leading-snug text-white/70">{t("app.tagline")}</p>
-        <p className="text-(length:--font-size-caption) text-hanji">© 2026 blueshadow62 · Munjigi</p>
+        <p className="text-(length:--font-size-caption) text-hanji">
+          © 2026 blueshadow62 · Munjigi · <UsageNotice />
+        </p>
       </div>
     </aside>
   );

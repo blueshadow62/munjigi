@@ -8,6 +8,7 @@ import { DemoBar } from "./components/DemoBar";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Sidebar } from "./components/Sidebar";
 import { Toaster } from "./components/Toaster";
+import { UsageNotice } from "./components/UsageNotice";
 import { hasStoredLocale, isLocale, useLocaleStore } from "./lib/i18n";
 import { isDemo } from "./lib/ipc";
 import { usePolicy } from "./lib/queries";
@@ -66,7 +67,7 @@ export function App() {
       </main>
       <AiChatDrawer key={preferred} open={chatOpen} onClose={() => setChatOpen(false)} />
       <footer className="shrink-0 bg-ink px-3 py-2 text-center text-(length:--font-size-caption) text-hanji md:hidden">
-        © 2026 blueshadow62 · Munjigi
+        © 2026 blueshadow62 · Munjigi · <UsageNotice />
       </footer>
       <Toaster />
     </div>

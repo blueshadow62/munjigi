@@ -2050,7 +2050,7 @@ dependencies = [
 
 [[package]]
 name = "munjigi-app"
-version = "1.2.1"
+version = "1.2.2"
 dependencies = [
  "chrono",
  "munjigi-core",
@@ -2065,7 +2065,7 @@ dependencies = [
 
 [[package]]
 name = "munjigi-cli"
-version = "1.2.1"
+version = "1.2.2"
 dependencies = [
  "munjigi-core",
  "serde",
@@ -2075,7 +2075,7 @@ dependencies = [
 
 [[package]]
 name = "munjigi-core"
-version = "1.2.1"
+version = "1.2.2"
 dependencies = [
  "chrono",
  "fancy-regex",

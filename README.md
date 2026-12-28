@@ -20,7 +20,7 @@
 
 > **AI 스킬 · 플러그인 · MCP 서버를 위한 Windows / macOS 경량 보안 가드 (`.exe` / `.dmg`)**
 
-**문지기**(영어명 **Latchward**, 기타 언어 **Munjigi**)는 개인 PC에서 GitHub AI 스킬(`SKILL.md`), 플러그인, MCP 서버, AI 코딩 에이전트(Claude Code, Codex, Cursor, Gemini CLI 등)를 사용할 때 발생하는 보안 위협을 **Python/Node/Docker 의존성 없이 단일 데스크톱 앱**으로 방어합니다.
+**문지기**(영어명 **Latchward**, 기타 언어 **Munjigi**)는 개인 PC에서 GitHub AI 스킬(`SKILL.md`), 플러그인, MCP 서버, AI 코딩 에이전트(Claude Code, Codex, Cursor, Antigravity CLI (agy) 등)를 사용할 때 발생하는 보안 위협을 **Python/Node/Docker 의존성 없이 단일 데스크톱 앱**으로 방어합니다.
 
 ---
 
@@ -33,7 +33,7 @@
    - `Agent-Threat-Rule/agent-threat-rules`(MIT) 50개 핵심 `skill-compromise` / `tool-poisoning` YAML 규칙을 Rust 바이너리에 컴파일 타임 내장했습니다.
    - 숨은 유니코드/Bidi 제어 문자(`[U+202E]`, `[U+200B]`)를 탐지하고, 검사 대상은 절대 HTML로 렌더링하지 않는 순수 텍스트 뷰어(`<SafeTextView>`)로 표시합니다.
 3. **실행 전 차단 훅 (`munjigi-cli`, Windows Defender 활성 실측 p95 ~49ms)**
-   - Claude Code · Codex · Cursor 원클릭 훅 연결/해제(원본 설정 자동 백업 및 100% 원상 복구).
+   - Claude Code · Codex · Cursor · Antigravity CLI 훅을 연결하거나 해제합니다. Antigravity는 `~/.gemini/config/hooks.json` 원본을 백업하고 `munjigi-guard` 항목만 변경합니다.
    - `.env`·SSH 키·자격증명 읽기, `curl | bash`, `irm | iex`, 인코딩된 PowerShell 명령을 실행 직전에 차단합니다.
 4. **스킬 폴더 전체 해시 승인 고정 (Rug Pull 방어)**
    - `SKILL.md`뿐 아니라 동봉 스크립트 전체의 SHA-256 트리 해시를 고정하고 업데이트 시 변경을 감지합니다.
@@ -43,9 +43,10 @@
    - AI 설정 파일의 평문 API 키를 탐지해 원본 자동 백업 후 원자적으로 `[REDACTED_BY_MUNJIGI]`로 가립니다.
    - Windows(Defender·방화벽·UAC·시작프로그램) / macOS(Gatekeeper·FileVault) 비관리자 점검을 제공합니다.
 7. **구독 중인 AI CLI 심층 분석 (선택 기능)**
-   - 기본 검사는 100% 오프라인이며, 사용자가 버튼을 누를 때만 PC에 로그인된 Claude Code / Codex / Gemini CLI를 읽기 전용으로 호출합니다.
-8. **8개 글로벌 언어 즉시 전환**
-   - 한국어(`문지기`), 영어(`Latchward`), 일본어(`ムンジギ`), 중국어 간체(`门吉奇`), 중국어 번체(`門吉奇`), 스페인어·프랑스어·독일어(`Munjigi`).
+   - 기본 검사는 100% 오프라인이며, 사용자가 버튼을 누를 때만 PC에 로그인된 Claude Code / Codex / Antigravity CLI (agy)를 읽기 전용으로 호출합니다.
+   - **AI 채팅**에서 질문을 보내면 선택한 AI에 질문, 화면 보안 요약, 최근 메시지 최대 6개를 합쳐 4,000자까지 전달합니다. 알려진 키 형식은 가리지만 비밀 정보는 입력하지 마세요. 기록 · 설정에서 CLI 설치 안내와 로그인 링크를 찾을 수 있습니다.
+8. **15개 언어 즉시 전환**
+   - 한국어(`문지기`), 영어(`Latchward`), 일본어(`ムンジギ`), 중국어 간체(`门吉奇`), 중국어 번체(`門吉奇`), 스페인어, 프랑스어, 독일어, 브라질 포르투갈어, 러시아어, 베트남어, 인도네시아어, 이탈리아어, 폴란드어, 튀르키예어.
 
 ---
 
@@ -58,7 +59,7 @@
   ```bash
   npx skills add blueshadow62/munjigi
   ```
-- **직접 연결**: Claude Code · Codex · Cursor · Antigravity · Gemini CLI에서 `skills/munjigi-security-audit/SKILL.md`를 스킬로 추가하거나 이 저장소 링크(`https://github.com/blueshadow62/munjigi`)를 전달하세요.
+- **직접 연결**: Claude Code · Codex · Cursor · Antigravity CLI (agy)에서 `skills/munjigi-security-audit/SKILL.md`를 스킬로 추가하거나 이 저장소 링크(`https://github.com/blueshadow62/munjigi`)를 전달하세요.
 
 ### 2. 두 가지 활용 모드
 - **프로토콜 모드 (개발 시작 시 보안 내장)**:  

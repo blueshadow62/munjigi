@@ -33,7 +33,7 @@
    - Compiles 50 core `skill-compromise` and `tool-poisoning` YAML rules from `Agent-Threat-Rule/agent-threat-rules` (MIT) directly into the native Rust binary.
    - Detects invisible Unicode & Bidi override characters (`[U+202E]`, `[U+200B]`) and renders all untrusted excerpts as strict plain text (`<SafeTextView>`, zero HTML/Markdown rendering).
 3. **Pre-Execution Blocking Hook (`munjigi-cli`, p95 ~49 ms under Windows Defender)**
-   - One-click connect/disconnect for **Claude Code**, **Codex**, and **Cursor** (with automatic config backup and clean 100% rollback).
+   - One-click connect/disconnect for **Claude Code**, **Codex**, **Cursor**, and **Antigravity CLI**. Latchward backs up Antigravity’s `~/.gemini/config/hooks.json` and changes only the `munjigi-guard` entry.
    - Blocks `.env`/SSH key reads, `curl | bash`, `irm | iex`, and encoded PowerShell commands before execution.
 4. **Whole-Folder Hash Pinning (Rug Pull Defense)**
    - Pins the SHA-256 tree hash of the entire skill directory (catching bundled script edits even when `SKILL.md` is unchanged).
@@ -43,9 +43,10 @@
    - Scans local AI config files for exposed API keys, backs up the original, and atomically replaces keys with `[REDACTED_BY_MUNJIGI]`.
    - Non-admin OS posture checks for Windows (Defender, Firewall, UAC, Startup items) and macOS (Gatekeeper, FileVault).
 7. **Opt-In Local AI CLI Deep Analysis**
-   - Default scanning is 100% offline. Only when you click the button, Latchward invokes your subscribed local Claude Code, Codex, or Gemini CLI in strict read-only mode.
-8. **8 Global Languages with Instant Switching**
-   - Korean (`문지기`), English (`Latchward`), Japanese (`ムンジギ`), Simplified Chinese (`门吉奇`), Traditional Chinese (`門吉奇`), Spanish, French, and German (`Munjigi`).
+   - Default scanning is 100% offline. Only when you click the button, Latchward invokes your subscribed local Claude Code, Codex, or Antigravity CLI (agy) in strict read-only mode.
+   - **AI chat** sends your question, a security summary of the current view and up to six recent messages to the selected AI, capped at 4,000 characters total. Known key formats are masked. Keep secrets out of chat. Find installation and login links under Logs & Settings.
+8. **15 Languages with Instant Switching**
+   - Korean (`문지기`), English (`Latchward`), Japanese (`ムンジギ`), Simplified Chinese (`门吉奇`), Traditional Chinese (`門吉奇`), Spanish, French, German, Brazilian Portuguese, Russian, Vietnamese, Indonesian, Italian, Polish and Turkish.
 
 ---
 
@@ -57,7 +58,7 @@ You can use this GitHub repository directly as an **AI Agent Skill (`skills/munj
 ```bash
 npx skills add blueshadow62/munjigi
 ```
-Or point Claude Code, Codex, Cursor, Antigravity, or Gemini CLI directly to `https://github.com/blueshadow62/munjigi` (`skills/munjigi-security-audit/SKILL.md`).
+Or point Claude Code, Codex, Cursor, or Antigravity CLI (agy) directly to `https://github.com/blueshadow62/munjigi` (`skills/munjigi-security-audit/SKILL.md`).
 
 ### 2. Two Modes
 - **Protocol Mode (Build Secure-by-Design)**: Ask *"Build this web app following the Munjigi Security Protocol"* to enforce Zero-Trust UI/CSP, Fail-Safe handling, Secret Isolation & Atomic Writes, Path/SSRF/2-Step Delete Guards, and a Pre-Release Gate while coding.

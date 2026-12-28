@@ -1,9 +1,11 @@
 use chrono::{DateTime, Utc};
 use munjigi_core::ai_analyzer::{deep_analyze_with_ai as run_deep_analyze, detect_ai_analyzers};
+use munjigi_core::ai_analyzer::{chat_with_ai as run_chat, ChatMessage, ChatReply};
 use munjigi_core::atr_engine::atr_rule_count;
 use munjigi_core::github_scan::{scan_github_repo, scan_target_input as run_scan_target_input};
 use munjigi_core::hook_eval::{evaluate_hook, is_policy_paused};
 use munjigi_core::hooks::{
+    install_antigravity_hook, uninstall_antigravity_hook,
     install_claude_code_hook, install_cursor_hook, munjigi_data_dir, uninstall_claude_code_hook,
     uninstall_cursor_hook, SpoolEvent,
 };
@@ -403,6 +405,58 @@ async fn deep_analyze_with_ai(
 }
 
 #[tauri::command]
+async fn chat_with_ai(
+    analyzer_id: String,
+    message: String,
+    context_summary: Option<String>,
+    history: Vec<ChatMessage>,
+    locale: String,
+) -> Result<ChatReply, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        run_chat(&analyzer_id, &message, context_summary.as_deref(), &history, &locale)
+    })
+    .await
+    .map_err(|e| format!("task_join_error: {e}"))?
+}
+
+const TRUSTED_URLS: &[&str] = &[
+    "https://code.claude.com/docs/en/overview",
+    "https://claude.ai/login",
+    "https://github.com/openai/codex",
+    "https://chatgpt.com/",
+    "https://antigravity.google/",
+];
+
+#[tauri::command]
+fn open_trusted_url(url: String) -> Result<(), String> {
+    if !TRUSTED_URLS.contains(&url.as_str()) {
+        return Err("untrusted_url".into());
+    }
+    #[cfg(target_os = "windows")]
+    let opener = "explorer.exe";
+    #[cfg(target_os = "macos")]
+    let opener = "/usr/bin/open";
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let opener = "xdg-open";
+    std::process::Command::new(opener)
+        .arg(url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[test]
+fn rejects_untrusted_urls() {
+    for url in [
+        "https://chatgpt.com", "https://chatgpt.com/?next=example.com",
+        "https://antigravity.google.evil.example/", "file:///tmp/file",
+        "javascript:alert(1)", " https://claude.ai/login", "https://github.com/openai/codex#",
+    ] {
+        assert_eq!(open_trusted_url(url.into()), Err("untrusted_url".into()));
+    }
+}
+
+#[tauri::command]
 fn install_agent_hook(agent_id: String, strict_mode: bool) -> Result<String, String> {
     let _invalidate = InvalidateInventoryOnDrop;
     let home = std::env::var_os("USERPROFILE")
@@ -436,6 +490,10 @@ fn install_agent_hook(agent_id: String, strict_mode: bool) -> Result<String, Str
             let p = install_claude_code_hook(&settings, &cli_path, strict_mode)?;
             Ok(p.to_string_lossy().into_owned())
         }
+        "antigravity-cli" => {
+            let settings = home.join(".gemini/config/hooks.json");
+            Ok(install_antigravity_hook(&settings, &cli_path)?.to_string_lossy().into_owned())
+        }
         "cursor" => {
             let settings = home.join(".cursor").join("hooks.json");
             let p = install_cursor_hook(&settings, &cli_path)?;
@@ -455,6 +513,7 @@ fn uninstall_agent_hook(agent_id: String) -> Result<bool, String> {
     match agent_id.as_str() {
         "claude-code" => uninstall_claude_code_hook(&home.join(".claude").join("settings.json")),
         "codex" => uninstall_claude_code_hook(&home.join(".codex").join("hooks.json")),
+        "antigravity-cli" => uninstall_antigravity_hook(&home.join(".gemini/config/hooks.json")),
         "cursor" => uninstall_cursor_hook(&home.join(".cursor").join("hooks.json")),
         _ => Err(format!("unsupported_agent_hook: {agent_id}")),
     }
@@ -588,6 +647,8 @@ pub fn run() {
             test_hook_rule,
             get_policy,
             set_policy,
+            chat_with_ai,
+            open_trusted_url,
             install_agent_hook,
             uninstall_agent_hook,
             promote_skill_to_global,

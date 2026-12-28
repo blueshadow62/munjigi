@@ -6,7 +6,7 @@ const PRODUCT_NAMES: Record<string, string> = {
   "claude-desktop": "Claude Desktop",
   codex: "Codex",
   cursor: "Cursor",
-  "gemini-cli": "Gemini / Antigravity",
+  "antigravity-cli": "Antigravity CLI (agy)",
 };
 
 export function AgentName({ id }: { id: string }) {

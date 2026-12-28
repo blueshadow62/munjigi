@@ -70,7 +70,7 @@ export function Logs() {
         <Section title={t("history.title")}>
           <History />
         </Section>
-        <div className="grid items-start gap-(--section-gap) lg:grid-cols-2">
+        <div className="grid items-start gap-(--section-gap) @3xl:grid-cols-2">
           <SettingsPanel />
           <PcPostureCard />
         </div>

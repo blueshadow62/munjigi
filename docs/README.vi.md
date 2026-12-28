@@ -29,7 +29,7 @@
 4. **Ghim mã băm toàn bộ thư mục kỹ năng**: Phát hiện thay đổi ở mọi script đi kèm ngay cả khi `SKILL.md` không đổi.
 5. **Cách ly an toàn 2 bước, khôi phục & xóa vĩnh viễn**: Cách ly và khôi phục một chạm, hoặc xóa vĩnh viễn sau xác nhận lần hai và kiểm tra đường dẫn nghiêm ngặt.
 6. **Kiểm tra & ẩn khóa API văn bản thuần + kiểm tra bảo mật hệ điều hành**: Tự động sao lưu trước khi ẩn khóa và kiểm tra Windows/macOS không cần quyền quản trị.
-7. **Phân tích sâu tùy chọn bằng CLI AI bạn đã đăng ký**: Mặc định 100% ngoại tuyến; chỉ gọi Claude Code / Codex / Gemini CLI ở chế độ chỉ đọc khi bạn bấm nút.
+7. **Phân tích sâu tùy chọn bằng CLI AI bạn đã đăng ký**: Mặc định 100% ngoại tuyến; chỉ gọi Claude Code / Codex / Antigravity CLI (agy) ở chế độ chỉ đọc khi bạn bấm nút.
 8. **Chuyển đổi tức thì 15 ngôn ngữ**.
 
 ## Cài đặt & giấy phép

@@ -29,7 +29,7 @@
 4. **Fixação de hash da pasta inteira**: Detecta alterações em scripts anexos mesmo se `SKILL.md` não mudar.
 5. **Quarentena segura em 2 etapas, restauração e exclusão permanente**: Isola e restaura em um clique ou exclui definitivamente após confirmação dupla e validação de caminho.
 6. **Auditoria e ocultação segura de chaves API + postura de segurança do SO**: Backup automático antes da redação atômica + checagem Windows/macOS sem privilégios de administrador.
-7. **Análise profunda opcional com sua CLI de IA local**: 100% offline por padrão; chama seu Claude Code / Codex / Gemini CLI local em modo somente leitura apenas quando você clicar.
+7. **Análise profunda opcional com sua CLI de IA local**: 100% offline por padrão; chama seu Claude Code / Codex / Antigravity CLI (agy) local em modo somente leitura apenas quando você clicar.
 8. **15 idiomas com troca instantânea**.
 
 ## Instalação e licença

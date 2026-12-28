@@ -1,3 +1,4 @@
+import { isLocale, MESSAGES } from "./i18n";
 import fixtures from "../../../fixtures/scenarios.json";
 import {
   CONTRACT_VERSION,
@@ -180,7 +181,7 @@ function seedAssets(): AssetDetail[] {
       id: "asset_team_plugin",
       name: "team-toolkit",
       kind: "plugin",
-      hostAgent: "gemini-cli",
+      hostAgent: "antigravity-cli",
       source: "github.com/example/team-toolkit",
       level: "needs_review",
       age: 420,
@@ -293,11 +294,11 @@ function seedIncidents(assets: AssetDetail[]): IncidentDetail[] {
 
 const extraAgents: AgentCoverage[] = [
   {
-    agentId: "gemini-cli",
-    displayName: "Gemini / Antigravity",
+    agentId: "antigravity-cli",
+    displayName: "Antigravity CLI (agy)",
     detected: true,
     hookInstalled: false,
-    supportLevel: "log_only",
+    supportLevel: "block",
     assetCount: 0,
   },
   {
@@ -666,10 +667,15 @@ const handlers: CommandHandlers = {
     if (/^(npx|pnpx|bunx|uvx|pip3?)\s/i.test(input)) return scanPackage(input);
     return scanFolder(input);
   },
+  chat_with_ai: ({ analyzerId, locale, message }) => {
+    const strings = MESSAGES[isLocale(locale) ? locale : "ko"];
+    const content = message === strings["chat.check"] ? strings["chat.demoCheck"] : strings["chat.demo"];
+    return { analyzerId, content, repliedAt: new Date().toISOString() };
+  },
   list_ai_analyzers: () => [
     { id: "claude-cli", displayName: "Claude Code", available: true, version: "2.1.0 (demo)" },
     { id: "codex-cli", displayName: "Codex", available: true, version: "codex-cli 0.80.0 (demo)" },
-    { id: "gemini-cli", displayName: "Gemini CLI", available: false, version: null },
+    { id: "antigravity-cli", displayName: "Antigravity CLI (agy)", available: false, version: null },
   ],
   deep_analyze_with_ai: ({ analyzerId, summaryText, locale }) => {
     const level = /^static_result: (blocked|needs_review)$/m.exec(summaryText)?.[1];
@@ -793,7 +799,7 @@ export async function runMock<C extends CommandName>(
   command: C,
   args: Commands[C]["args"],
 ): Promise<Commands[C]["result"]> {
-  const delay = command === "deep_analyze_with_ai" ? 1600 : command.startsWith("scan_") ? 700 : 120;
+  const delay = command === "deep_analyze_with_ai" ? 1600 : command === "chat_with_ai" ? 500 : command.startsWith("scan_") ? 700 : 120;
   await new Promise((resolve) => setTimeout(resolve, delay));
   if (scenario === "offline") throw new Error("demo_backend_unreachable");
   // 화면이 데모 상태를 직접 고치지 못하도록 실제 IPC처럼 복사본을 돌려준다.

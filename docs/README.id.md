@@ -29,7 +29,7 @@
 4. **Penguncian Hash Seluruh Folder Skill**: Mendeteksi perubahan skrip pendamping meski `SKILL.md` tidak berubah.
 5. **Karantina Aman 2 Langkah, Pemulihan & Hapus Permanen**: Karantina dengan pemulihan satu klik atau hapus permanen setelah konfirmasi ganda dan validasi jalur ketat.
 6. **Audit & Penyamaran Kunci API Teks Polos + Cek Keamanan OS**: Pencadangan otomatis sebelum penyamaran atomik serta pemeriksaan Windows/macOS tanpa hak admin.
-7. **Analisis Mendalam Opsional via CLI AI Langganan Anda**: 100% offline secara default; hanya memanggil Claude Code / Codex / Gemini CLI lokal dalam mode baca-saja saat tombol ditekan.
+7. **Analisis Mendalam Opsional via CLI AI Langganan Anda**: 100% offline secara default; hanya memanggil Claude Code / Codex / Antigravity CLI (agy) lokal dalam mode baca-saja saat tombol ditekan.
 8. **Ganti Instan 15 Bahasa Global**.
 
 ## Instalasi & Lisensi

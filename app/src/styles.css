@@ -138,3 +138,12 @@
     transition: none !important;
   }
 }
+
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  #ai-chat[open] {
+    animation: chat-in 180ms ease-out;
+  }
+  @keyframes chat-in {
+    from { transform: translateX(100%); }
+  }
+}

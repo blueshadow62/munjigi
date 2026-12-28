@@ -29,7 +29,7 @@
 4. **Blocco hash dell'intera cartella**: Rileva modifiche agli script allegati anche se `SKILL.md` non cambia.
 5. **Quarantena sicura in 2 passaggi, ripristino ed eliminazione definitiva**: Isola e ripristina in un clic, oppure elimina definitivamente dopo doppia conferma e verifica rigorosa dei percorsi.
 6. **Audit e oscuramento sicuro delle chiavi API + controllo sicurezza OS**: Backup automatico prima dell'oscuramento atomico e controllo Windows/macOS senza privilegi di amministratore.
-7. **Analisi approfondita opzionale con la tua CLI IA locale**: 100% offline per impostazione predefinita; invoca Claude Code / Codex / Gemini CLI in sola lettura solo quando clicchi il pulsante.
+7. **Analisi approfondita opzionale con la tua CLI IA locale**: 100% offline per impostazione predefinita; invoca Claude Code / Codex / Antigravity CLI (agy) in sola lettura solo quando clicchi il pulsante.
 8. **15 lingue con cambio istantaneo**.
 
 ## Installazione e licenza

@@ -17,8 +17,23 @@ import {
   type RedactionResult,
 } from "../bindings";
 
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatReply {
+  analyzerId: string;
+  content: string;
+  repliedAt: string;
+}
+
 /** 명령 이름과 인자는 `app/src-tauri/src/lib.rs`의 #[tauri::command]와 맞춘다. */
 export interface Commands {
+  chat_with_ai: {
+    args: { analyzerId: string; message: string; history: ChatMessage[]; contextSummary: string | null; locale: string };
+    result: ChatReply;
+  };
   get_overview: { args: Record<string, never>; result: Overview };
   list_assets: { args: Record<string, never>; result: AssetSummary[] };
   get_asset: { args: { id: string }; result: AssetDetail };
@@ -102,6 +117,8 @@ function assertContract<T extends { contractVersion: number }>(value: T): T {
 }
 
 export const ipc = {
+  chatWithAi: (args: Commands["chat_with_ai"]["args"]) => call("chat_with_ai", args),
+  openTrustedUrl: (url: string) => invoke<void>("open_trusted_url", { url }),
   getOverview: async () => assertContract(await call("get_overview", {})),
   listAssets: () => call("list_assets", {}),
   getAsset: (id: string) => call("get_asset", { id }),

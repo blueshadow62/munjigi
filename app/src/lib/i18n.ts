@@ -35,7 +35,7 @@ export type Locale =
   | "tr";
 
 // Record 타입이 언어 파일 사이의 빠진 키를 typecheck에서 잡는다.
-const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
+export const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
   ko,
   en,
   ja,

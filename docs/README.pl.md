@@ -29,7 +29,7 @@
 4. **Przypinanie hasha całego folderu**: Wykrywa zmiany w dołączonych skryptach nawet gdy `SKILL.md` pozostaje bez zmian.
 5. **Dwuetapowa kwarantanna, przywracanie i trwałe usuwanie**: Izolacja i przywracanie jednym kliknięciem lub trwałe usunięcie po podwójnym potwierdzeniu i walidacji ścieżki.
 6. **Audyt i bezpieczne maskowanie kluczy API + stan bezpieczeństwa systemu**: Automatyczna kopia zapasowa przed atomowym maskowaniem oraz sprawdzenie Windows/macOS bez praw administratora.
-7. **Opcjonalna dogłębna analiza przez lokalne CLI AI**: Domyślnie 100% offline; wywołuje Twoje lokalne Claude Code / Codex / Gemini CLI w trybie tylko do odczytu wyłącznie po kliknięciu przycisku.
+7. **Opcjonalna dogłębna analiza przez lokalne CLI AI**: Domyślnie 100% offline; wywołuje Twoje lokalne Claude Code / Codex / Antigravity CLI (agy) w trybie tylko do odczytu wyłącznie po kliknięciu przycisku.
 8. **Natychmiastowe przełączanie między 15 językami**.
 
 ## Instalacja i licencja

@@ -66,7 +66,7 @@ pub fn resolve_skill_dir(asset_id: &str) -> Result<(String, String, PathBuf), St
         "shared-agents" => home.join(".agents").join("skills"),
         "codex" => home.join(".codex").join("skills"),
         "cursor" => home.join(".cursor").join("skills"),
-        "gemini-cli" => home.join(".gemini").join("config").join("skills"),
+        "antigravity-cli" => home.join(".gemini").join("config").join("skills"),
         _ => return Err(format!("unsupported_host: {host}")),
     };
     let target = root.join(name);
@@ -237,7 +237,7 @@ mod promotion_tests {
             ("codex:skill:../example", "unsafe_asset_name"),
             (r"cursor:skill:foo\bar", "unsafe_asset_name"),
             ("claude-code:skill:..", "unsafe_asset_name"),
-            ("gemini-cli:mcp:demo", "invalid_skill_asset_id"),
+            ("antigravity-cli:mcp:demo", "invalid_skill_asset_id"),
             ("unknown:skill:demo", "unsupported_host: unknown"),
         ] {
             assert_eq!(promote_skill_to_global(id, false).unwrap_err(), error);

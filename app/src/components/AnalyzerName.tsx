@@ -4,7 +4,7 @@ import { SafeTextView } from "./SafeTextView";
 const PRODUCT_NAMES: Record<string, string> = {
   "claude-cli": "Claude Code",
   "codex-cli": "Codex",
-  "gemini-cli": "Gemini CLI",
+  "antigravity-cli": "Antigravity CLI (agy)",
 };
 
 export function AnalyzerName({ id, fallback = id }: { id: string; fallback?: string }) {

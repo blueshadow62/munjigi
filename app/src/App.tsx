@@ -1,4 +1,9 @@
-import { useEffect, useRef, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import { MessageSquareLock } from "lucide-react";
+import { AiChatDrawer } from "./components/AiChatDrawer";
+import { Button } from "./components/ui";
+import { useAnalyzerStore } from "./lib/analyzer";
+import { useI18n } from "./lib/i18n";
 import { DemoBar } from "./components/DemoBar";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Sidebar } from "./components/Sidebar";
@@ -31,6 +36,9 @@ function useInitialLocale() {
 
 export function App() {
   useInitialLocale();
+  const { t } = useI18n();
+  const preferred = useAnalyzerStore((s) => s.preferredId);
+  const [chatOpen, setChatOpen] = useState(false);
   const view = useUi((state) => state.view);
   const main = useRef<HTMLElement>(null);
   const Screen = SCREENS[view];
@@ -42,7 +50,13 @@ export function App() {
   return (
     <div className="flex h-full max-md:flex-col">
       <Sidebar />
-      <main ref={main} className="relative min-w-0 flex-1 overflow-y-auto">
+      <main ref={main} className="@container relative min-w-0 flex-1 overflow-y-auto">
+        <div className="flex justify-end px-(--grid-margin) py-2">
+          <Button aria-controls="ai-chat" aria-expanded={chatOpen} onClick={() => setChatOpen(!chatOpen)}>
+            <MessageSquareLock size={18} aria-hidden="true" />
+            {t("chat.title")}
+          </Button>
+        </div>
         {isDemo && <DemoBar />}
         <div className="mx-auto max-w-(--container-max-lg) p-(--grid-margin)">
           <ErrorBoundary key={view}>
@@ -50,6 +64,10 @@ export function App() {
           </ErrorBoundary>
         </div>
       </main>
+      <AiChatDrawer key={preferred} open={chatOpen} onClose={() => setChatOpen(false)} />
+      <footer className="shrink-0 bg-ink px-3 py-2 text-center text-(length:--font-size-caption) text-hanji md:hidden">
+        © 2026 blueshadow62 · Munjigi
+      </footer>
       <Toaster />
     </div>
   );

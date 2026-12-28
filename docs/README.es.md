@@ -31,7 +31,7 @@
 4. **Fijado de hash de carpeta completa**: Detecta cambios en scripts adjuntos incluso si `SKILL.md` no cambia.
 5. **Cuarentena segura en 2 pasos, restauración y eliminación permanente**: Aísla y restaura en un clic, o elimina definitivamente tras confirmación secundaria y validación estricta de rutas.
 6. **Auditoría y ocultación segura de claves API + estado de seguridad del SO**: Detecta claves en texto plano, crea respaldo automático y aplica redacción atómica.
-7. **Análisis profundo opcional con tu CLI de IA**: 100% sin conexión por defecto; solo llama en modo solo lectura a tu Claude Code / Codex / Gemini CLI local si haces clic en el botón.
+7. **Análisis profundo opcional con tu CLI de IA**: 100% sin conexión por defecto; solo llama en modo solo lectura a tu Claude Code / Codex / Antigravity CLI (agy) local si haces clic en el botón.
 8. **8 idiomas con cambio instantáneo**: coreano, inglés, japonés, chino (simplificado y tradicional), español, francés y alemán.
 
 ## Instalación y licencia

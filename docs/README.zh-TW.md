@@ -20,7 +20,7 @@
 
 > **專為 AI 技能、外掛與 MCP 伺服器打造的 Windows / macOS 輕量級安全衛士 (`.exe` / `.dmg`)**
 
-**門吉奇**（韓語：문지기，英語：Latchward）無需安裝 Python、Node 或 Docker，即可在個人電腦上防護來自 GitHub AI 技能（`SKILL.md`）、外掛、MCP 伺服器與 AI 開發代理（Claude Code、Codex、Cursor、Gemini CLI 等）的資安威脅。
+**門吉奇**（韓語：문지기，英語：Latchward）無需安裝 Python、Node 或 Docker，即可在個人電腦上防護來自 GitHub AI 技能（`SKILL.md`）、外掛、MCP 伺服器與 AI 開發代理（Claude Code、Codex、Cursor、Antigravity CLI (agy) 等）的資安威脅。
 
 ---
 
@@ -31,7 +31,7 @@
 4. **整個資料夾雜湊鎖定（防範 Rug Pull 竄改）**：鎖定整個技能目錄的 SHA-256 樹狀雜湊，附帶腳本變更即刻警示。
 5. **兩步驟安全隔離、還原與永久刪除**：支援一鍵隔離與還原，永久刪除需二次確認並嚴格驗證路徑範圍。
 6. **明文 API 金鑰檢查與安全遮罩 + 系統安全檢查**：自動備份原設定檔後進行原子遮罩，並檢查 Windows / macOS 基礎安全狀態。
-7. **選用本機訂閱 AI 深度分析**：預設 100% 離線，僅在點擊按鈕時以唯讀模式呼叫本機 Claude Code / Codex / Gemini CLI。
+7. **選用本機訂閱 AI 深度分析**：預設 100% 離線，僅在點擊按鈕時以唯讀模式呼叫本機 Claude Code / Codex / Antigravity CLI (agy)。
 8. **8 種語言即時切換**：韓語、英語、日語、簡體中文、繁體中文、西班牙語、法語、德語。
 
 ## 安裝與授權

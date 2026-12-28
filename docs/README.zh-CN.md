@@ -20,7 +20,7 @@
 
 > **面向 AI 技能、插件与 MCP 服务器的 Windows / macOS 轻量级安全卫士 (`.exe` / `.dmg`)**
 
-**门吉奇**（韩语：문지기，英语：Latchward）是一款**无需 Python、Node 或 Docker 依赖**的原生桌面安全工具，用于保护个人电脑在使用 GitHub AI 技能（`SKILL.md`）、插件、MCP 服务器及 AI 编程助手（Claude Code、Codex、Cursor、Gemini CLI 等）时的安全。
+**门吉奇**（韩语：문지기，英语：Latchward）是一款**无需 Python、Node 或 Docker 依赖**的原生桌面安全工具，用于保护个人电脑在使用 GitHub AI 技能（`SKILL.md`）、插件、MCP 服务器及 AI 编程助手（Claude Code、Codex、Cursor、Antigravity CLI (agy) 等）时的安全。
 
 ---
 
@@ -31,7 +31,7 @@
 4. **整目录哈希锁定（防 Rug Pull 篡改）**：锁定整个技能目录的 SHA-256 树哈希，附带脚本更新即可察觉。
 5. **两步安全隔离、恢复与永久删除**：支持一键隔离与恢复，永久删除需二次确认并严格校验路径范围。
 6. **明文 API 密钥检测与安全脱敏 + 系统安全检查**：自动备份原配置后原子脱敏，并检查 Windows（Defender/防火墙/UAC）或 macOS（Gatekeeper/FileVault）状态。
-7. **可选本地订阅 AI 深度分析**：默认 100% 离线，仅在点击按钮时以只读模式调用本机 Claude Code / Codex / Gemini CLI。
+7. **可选本地订阅 AI 深度分析**：默认 100% 离线，仅在点击按钮时以只读模式调用本机 Claude Code / Codex / Antigravity CLI (agy)。
 8. **8 种语言即时切换**：韩语、英语、日语、简体中文、繁体中文、西班牙语、法语、德语。
 
 ## 安装与许可

@@ -31,7 +31,7 @@
 4. **Hash-Pinning des gesamten Skill-Ordners**: Erkennt Änderungen an mitgelieferten Skripten, selbst wenn `SKILL.md` unverändert bleibt.
 5. **Zweistufige Quarantäne, Wiederherstellung & endgültiges Löschen**: Sicheres Isolieren mit Ein-Klick-Wiederherstellung oder endgültiges Löschen nach Zweitbestätigung und strikter Pfadprüfung.
 6. **Klartext-API-Key-Prüfung & sichere Schwärzung + OS-Sicherheitsstatus**: Automatisches Backup vor atomarer Schwärzung sowie Windows-/macOS-Statusprüfung ohne Admin-Rechte.
-7. **Optionale Tiefenanalyse per lokalem KI-CLI**: Standardmäßig 100 % offline; ruft dein abonniertes Claude Code / Codex / Gemini CLI nur auf Knopfdruck im Schreibschutzmodus auf.
+7. **Optionale Tiefenanalyse per lokalem KI-CLI**: Standardmäßig 100 % offline; ruft dein abonniertes Claude Code / Codex / Antigravity CLI (agy) nur auf Knopfdruck im Schreibschutzmodus auf.
 8. **8 Sprachen mit Sofortwechsel**: Koreanisch, Englisch, Japanisch, Chinesisch (Vereinfacht & Traditionell), Spanisch, Französisch und Deutsch.
 
 ## Installation & Lizenz

@@ -29,7 +29,7 @@
 4. **Tüm Klasör Hash Sabitleme**: `SKILL.md` değişmese bile yan betiklerdeki değişiklikleri yakalar.
 5. **2 Aşamalı Güvenli Karantina, Geri Yükleme ve Kalıcı Silme**: Tek tıkla karantina/geri yükleme veya çift onay + sıkı yol doğrulamasıyla kalıcı silme.
 6. **Düz Metin API Anahtarı Denetimi ve Güvenli Maskeleme + İşletim Sistemi Durumu**: Otomatik yedekleme sonrası atomik maskeleme ve yönetici yetkisi gerektirmeyen Windows/macOS güvenlik kontrolü.
-7. **İsteğe Bağlı Yerel AI CLI Derin Analizi**: Varsayılan olarak %100 çevrimdışıdır; yalnızca düğmeye bastığınızda yerel Claude Code / Codex / Gemini CLI'yi salt okunur modda çağırır.
+7. **İsteğe Bağlı Yerel AI CLI Derin Analizi**: Varsayılan olarak %100 çevrimdışıdır; yalnızca düğmeye bastığınızda yerel Claude Code / Codex / Antigravity CLI (agy)'yi salt okunur modda çağırır.
 8. **15 Dilde Anında Geçiş**.
 
 ## Kurulum ve Lisans

@@ -237,3 +237,55 @@ pub fn uninstall_cursor_hook(settings_path: &Path) -> Result<bool, String> {
     }
     Ok(removed)
 }
+
+/// Antigravity stores named groups directly at the root of hooks.json.
+pub fn install_antigravity_hook(path: &Path, cli: &Path) -> Result<PathBuf, String> {
+    update_antigravity_hook(path, Some(cli))?;
+    Ok(path.to_owned())
+}
+
+pub fn uninstall_antigravity_hook(path: &Path) -> Result<bool, String> {
+    update_antigravity_hook(path, None)
+}
+
+fn update_antigravity_hook(path: &Path, cli: Option<&Path>) -> Result<bool, String> {
+    let original = match fs::read(path) {
+        Ok(raw) => Some(raw),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(e.to_string()),
+    };
+    let mut groups: serde_json::Map<String, Value> = match &original {
+        Some(raw) => serde_json::from_slice(raw).map_err(|e| format!("invalid_hooks_json: {e}"))?,
+        None => serde_json::Map::new(),
+    };
+    const KEY: &str = "munjigi-guard";
+    if let Some(cli) = cli {
+        let group = json!({
+            "enabled": true,
+            "PreToolUse": [{"matcher": ".*", "hooks": [
+                {"type": "command", "command": cli.to_str().ok_or("invalid_cli_path")?, "timeout": 5}
+            ]}]
+        });
+        if groups.get(KEY) == Some(&group) {
+            return Ok(false);
+        }
+        groups.insert(KEY.into(), group);
+    } else if groups.remove(KEY).is_none() {
+        return Ok(false);
+    }
+    if let Some(raw) = original {
+        let dir = munjigi_data_dir().join("backups");
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        fs::write(
+            dir.join(format!("antigravity_hooks_{}.json", Ulid::new())),
+            raw,
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let body = serde_json::to_vec_pretty(&groups).map_err(|e| e.to_string())?;
+    fs::write(path, body).map_err(|e| e.to_string())?;
+    Ok(true)
+}

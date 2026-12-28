@@ -116,7 +116,7 @@ fn promote_move_copy_and_collision() {
         ("codex", ".codex", false),
         ("claude-code", ".claude", true),
         ("cursor", ".cursor", false),
-        ("gemini-cli", ".gemini/config", true),
+        ("antigravity-cli", ".gemini/config", true),
     ] {
         let name = Ulid::new().to_string();
         let src = home.join(folder).join("skills").join(&name);
@@ -147,5 +147,52 @@ fn promote_move_copy_and_collision() {
             );
             assert!(src.exists());
         }
+    }
+}
+
+#[test]
+fn antigravity_hooks() {
+    use munjigi_core::hooks::{
+        install_antigravity_hook, munjigi_data_dir, uninstall_antigravity_hook,
+    };
+    use serde_json::{json, Value};
+    if !in_private_home("antigravity_hooks") {
+        return;
+    }
+    let home = std::path::PathBuf::from(std::env::var_os("USERPROFILE").unwrap());
+    let path = home.join(".gemini/config/hooks.json");
+    let cli = home.join("Program Files/munjigi-cli.exe");
+    assert!(!uninstall_antigravity_hook(&path).unwrap());
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let other = json!({"other":{"enabled":false}});
+    fs::write(&path, other.to_string()).unwrap();
+    install_antigravity_hook(&path, &cli).unwrap();
+    install_antigravity_hook(&path, &cli).unwrap();
+    let read = || serde_json::from_slice::<Value>(&fs::read(&path).unwrap()).unwrap();
+    assert_eq!(
+        read(),
+        json!({"other":other["other"],"munjigi-guard":{
+            "enabled":true,"PreToolUse":[{"matcher":".*","hooks":[{"type":"command","command":cli,"timeout":5}]}]
+        }})
+    );
+    let mut backups = fs::read_dir(munjigi_data_dir().join("backups")).unwrap();
+    assert_eq!(
+        fs::read_to_string(backups.next().unwrap().unwrap().path()).unwrap(),
+        other.to_string()
+    );
+    assert!(backups.next().is_none());
+    let agent = discover_local_inventory()
+        .0
+        .into_iter()
+        .find(|a| a.agent_id == "antigravity-cli")
+        .unwrap();
+    assert!(agent.detected && agent.hook_installed);
+    assert!(uninstall_antigravity_hook(&path).unwrap());
+    assert_eq!(read(), other);
+    assert!(!uninstall_antigravity_hook(&path).unwrap());
+    for invalid in ["[]", "{"] {
+        fs::write(&path, invalid).unwrap();
+        assert!(install_antigravity_hook(&path, &cli).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), invalid);
     }
 }

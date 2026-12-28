@@ -26,6 +26,7 @@
   --grid-margin: var(--space-400);
   --container-max-lg: 1280px;
   --container-max-xl: 1440px;
+  --chat-width: 360px;
   --sidebar-width: 240px;
 
   /* 3. Border Radius Scale */

@@ -182,12 +182,26 @@ pub fn discover_inventory_index() -> InventoryIndex {
     let cursor_count = cursor_skills.len() as u32;
     skills.extend(cursor_skills);
 
-    // 5. Gemini / Antigravity
-    let gemini_dir = home.join(".gemini");
-    let gemini_detected = gemini_dir.exists();
-    let gemini_skills = skills_root("gemini-cli", &gemini_dir.join("config").join("skills"));
-    let gemini_count = gemini_skills.len() as u32;
-    skills.extend(gemini_skills);
+    // 5. Antigravity CLI (agy)
+    let agy_dir = home.join(".gemini/config");
+    let agy_detected = agy_dir.is_dir()
+        || std::env::var_os("PATH").is_some_and(|path| {
+            std::env::split_paths(&path)
+                .filter(|dir| dir.is_absolute())
+                .any(|dir| {
+                    dir.join(format!("agy{}", std::env::consts::EXE_SUFFIX))
+                        .is_file()
+                })
+        });
+    let agy_hook = fs::read_to_string(agy_dir.join("hooks.json"))
+        .ok()
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+        .is_some_and(|root| {
+            root.get("munjigi-guard").is_some() || root.to_string().contains("munjigi-cli")
+        });
+    let agy_skills = skills_root("antigravity-cli", &agy_dir.join("skills"));
+    let agy_count = agy_skills.len() as u32;
+    skills.extend(agy_skills);
 
     // 6. Claude Desktop MCP config check
     let claude_desktop_cfg = claude_desktop_config_path(&home);
@@ -239,12 +253,12 @@ pub fn discover_inventory_index() -> InventoryIndex {
             asset_count: cursor_count,
         },
         AgentCoverage {
-            agent_id: "gemini-cli".to_string(),
-            display_name: "Gemini / Antigravity".to_string(),
-            detected: gemini_detected,
-            hook_installed: false,
-            support_level: AgentSupportLevel::LogOnly,
-            asset_count: gemini_count,
+            agent_id: "antigravity-cli".to_string(),
+            display_name: "Antigravity CLI (agy)".to_string(),
+            detected: agy_detected,
+            hook_installed: agy_hook,
+            support_level: AgentSupportLevel::Block,
+            asset_count: agy_count,
         },
     ];
 
@@ -269,7 +283,7 @@ pub fn get_asset_detail(id: &str) -> Option<AssetDetail> {
             "shared-agents" => home.join(".agents").join("skills").join(name),
             "codex" => home.join(".codex").join("skills").join(name),
             "cursor" => home.join(".cursor").join("skills").join(name),
-            "gemini-cli" => home
+            "antigravity-cli" => home
                 .join(".gemini")
                 .join("config")
                 .join("skills")

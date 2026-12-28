@@ -65,7 +65,7 @@ export function TestLab() {
 
   return (
     <Section title={t("lab.title")} description={t("lab.desc")}>
-      <div className="grid gap-4 rounded-(--radius-card) border border-line bg-(--color-bg-surface) p-(--card-padding) lg:grid-cols-2">
+      <div className="grid gap-4 rounded-(--radius-card) border border-line bg-(--color-bg-surface) p-(--card-padding) @3xl:grid-cols-2">
         <form onSubmit={submit} className="space-y-3">
           <div className="flex flex-wrap gap-3">
             <label className="w-36">

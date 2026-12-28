@@ -79,12 +79,13 @@ fn run_hook() -> i32 {
         return 0;
     }
     let parsed: Value = serde_json::from_str(&stdin_buf).unwrap_or(Value::Null);
-    let tool_name = parsed
-        .get("tool_name")
+    let agy = parsed.get("toolCall").filter(|call| call.is_object());
+    let tool_name = agy
+        .map_or_else(|| parsed.get("tool_name"), |call| call.get("name"))
         .and_then(|v| v.as_str())
         .unwrap_or("unknown");
-    let tool_input = parsed
-        .get("tool_input")
+    let tool_input = agy
+        .map_or_else(|| parsed.get("tool_input"), |call| call.get("args"))
         .map(|v| v.to_string())
         .unwrap_or_else(|| stdin_buf.clone());
 
@@ -92,7 +93,26 @@ fn run_hook() -> i32 {
     let decision = evaluate_hook(tool_name, &tool_input, policy.as_ref());
 
     if decision.action != HookAction::Allow {
-        let _ = write_spool_event("claude-code", tool_name, &decision);
+        let host = if agy.is_some() {
+            "antigravity-cli"
+        } else {
+            "claude-code"
+        };
+        let _ = write_spool_event(host, tool_name, &decision);
+    }
+
+    if agy.is_some() {
+        let action = match decision.action {
+            HookAction::Allow => "allow",
+            HookAction::Deny => "deny",
+            HookAction::Ask => "ask",
+        };
+        let mut response = serde_json::json!({ "decision": action });
+        if let Some(rule) = decision.rule_id {
+            response["reason"] = Value::String(format!("[Munjigi] {rule}"));
+        }
+        println!("{response}");
+        return 0;
     }
 
     match decision.action {
@@ -145,7 +165,11 @@ fn main() {
     if args.iter().any(|a| a == "--self-test") {
         let decision = evaluate_hook("Read", r#"{"file_path":"C:\\project\\.env"}"#, None);
         println!("{}", serde_json::to_string(&decision).unwrap_or_default());
-        process::exit(if decision.action == HookAction::Deny { 0 } else { 1 });
+        process::exit(if decision.action == HookAction::Deny {
+            0
+        } else {
+            1
+        });
     }
 
     // Catch panics so exit code 101 never silently bypasses high-risk rules.

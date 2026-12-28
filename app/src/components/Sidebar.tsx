@@ -28,7 +28,7 @@ export function Sidebar() {
   const open = incidents.data?.filter((i) => !i.resolved).length ?? 0;
 
   return (
-    <aside className="on-ink flex w-(--sidebar-width) shrink-0 flex-col bg-ink text-white max-md:w-full">
+    <aside className="on-ink flex w-(--sidebar-width) shrink-0 flex-col bg-ink md:overflow-y-auto text-white max-md:w-full">
       <div className="flex items-center gap-3 px-4 pt-4 pb-4 max-md:py-3">
         <div className="grid size-14 shrink-0 place-items-center rounded-(--radius-card) bg-hanji">
           <GatGate tone={tone} className="h-11" />
@@ -65,6 +65,7 @@ export function Sidebar() {
       <div className="mt-auto space-y-3 px-4 py-4 max-md:hidden">
         <LanguageSelect className="min-h-(--control-height-default) w-full rounded-(--radius-control) border border-white/40 bg-ink px-3 py-1 text-(length:--font-size-body) text-white" />
         <p className="text-(length:--font-size-body-sm) leading-snug text-white/70">{t("app.tagline")}</p>
+        <p className="text-(length:--font-size-caption) text-hanji">© 2026 blueshadow62 · Munjigi</p>
       </div>
     </aside>
   );

@@ -97,5 +97,8 @@ cargo build --release -p munjigi-cli
 cd app && pnpm install && pnpm typecheck && pnpm dlx @tauri-apps/cli build
 ```
 
+## 개인정보처리방침
+- [PRIVACY.md](PRIVACY.md)
+
 ## 라이선스
 - **Apache-2.0** ([LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md))

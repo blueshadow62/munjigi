@@ -42,7 +42,7 @@ function UsageDialog({ onClose }: { onClose: () => void }) {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100vw-2*var(--space-200))] max-w-lg rounded-(--radius-card) bg-paper p-6 text-left text-(length:--font-size-body) text-ink shadow-(--shadow-md)"
+      className="m-auto max-h-[calc(100dvh-2*var(--space-200))] w-[calc(100vw-2*var(--space-200))] max-w-lg overflow-y-auto rounded-(--radius-card) bg-paper p-6 text-left text-(length:--font-size-body) text-ink shadow-(--shadow-md)"
     >
       <h2 id="usage-title" className="text-(length:--font-size-h2) leading-(--line-height-h2) font-bold">
         {t("usage.title")}
@@ -60,6 +60,15 @@ function UsageDialog({ onClose }: { onClose: () => void }) {
           <p>{t("usage.source")}</p>
           <p className="font-mono break-all select-text">https://github.com/blueshadow62/munjigi</p>
           <p className="mt-2">{t("usage.third_party")}</p>
+        </div>
+        <h3 className="font-semibold">{t("usage.privacy_title")}</h3>
+        <p>{t("usage.privacy_local")}</p>
+        <p>{t("usage.privacy_ai")}</p>
+        <div className="text-(length:--font-size-body-sm) text-ink-soft">
+          <p>{t("usage.privacy_full")}</p>
+          <p className="font-mono break-all select-text">
+            https://github.com/blueshadow62/munjigi/blob/main/PRIVACY.md
+          </p>
         </div>
       </div>
       <div className="mt-4 flex justify-end">

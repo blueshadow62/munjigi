@@ -5,6 +5,14 @@
  */
 export const CONTRACT_VERSION = 1;
 
+export interface UpdateCheckResult {
+  currentVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  releaseUrl: string;
+  checkedAt: string;
+}
+
 export type ActionLevel = "blocked" | "needs_review" | "info";
 export type Severity = "critical" | "high" | "medium" | "low";
 export type Confidence = "high" | "medium" | "low";

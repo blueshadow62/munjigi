@@ -40,7 +40,7 @@ function History() {
               <td className="px-3 py-2">
                 <button
                   type="button"
-                  className="text-left font-medium underline-offset-4 hover:underline"
+                  className="min-h-(--control-height-default) text-left font-medium underline-offset-4 hover:underline"
                   onClick={() => openIncident(incident.id)}
                 >
                   <RuleText ruleId={incident.titleRuleId} part="title" params={incident.params} />

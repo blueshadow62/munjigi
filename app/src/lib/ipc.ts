@@ -15,6 +15,7 @@ import {
   type PromoteSkillArgs,
   type QuarantineEntry,
   type RedactionResult,
+  type UpdateCheckResult,
 } from "../bindings";
 
 export interface ChatMessage {
@@ -73,6 +74,7 @@ export interface Commands {
   /** 원본을 백업한 뒤 키를 가린다. 백업 파일에는 원래 키가 그대로 들어 있다. */
   redact_secrets_in_config: { args: { filePath: string }; result: RedactionResult };
   get_atr_rule_count: { args: Record<string, never>; result: number };
+  check_for_updates: { args: Record<string, never>; result: UpdateCheckResult };
   get_pc_posture: { args: Record<string, never>; result: Record<string, string> };
 }
 
@@ -164,6 +166,7 @@ export const ipc = {
   scanExposedSecrets: () => call("scan_exposed_secrets", {}),
   redactSecretsInConfig: (filePath: string) => call("redact_secrets_in_config", { filePath }),
   getAtrRuleCount: () => call("get_atr_rule_count", {}),
+  checkForUpdates: () => call("check_for_updates", {}),
   getPcPosture: () => call("get_pc_posture", {}),
 };
 

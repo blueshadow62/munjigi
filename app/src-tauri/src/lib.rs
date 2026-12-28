@@ -27,7 +27,7 @@ use munjigi_core::{
     ActionLevel, AiAnalyzerInfo, AssetDetail, AssetSummary, Confidence, DeepAnalysisResult,
     Finding, HookAction, HookDecision, IncidentDetail, IncidentKind, IncidentResolution,
     IncidentSummary, Overview, PolicySnapshot, ProtectionStatus, QuarantineEntry, RuleLane,
-    Severity, CONTRACT_VERSION,
+    Severity, UpdateCheckResult, CONTRACT_VERSION,
 };
 use std::collections::BTreeMap;
 use std::fs;
@@ -419,7 +419,65 @@ async fn chat_with_ai(
     .map_err(|e| format!("task_join_error: {e}"))?
 }
 
+const RELEASE_URL: &str = "https://github.com/blueshadow62/munjigi/releases/latest";
+
+fn version_tuple(version: &str) -> Result<(u64, u64, u64), String> {
+    let invalid = || format!("Invalid release version: {version}");
+    let mut parts = version.split('.');
+    let mut next = || {
+        let part = parts.next().ok_or_else(invalid)?;
+        if part.starts_with('+') || (part.len() > 1 && part.starts_with('0')) {
+            return Err(invalid());
+        }
+        part.parse::<u64>().map_err(|_| invalid())
+    };
+    let tuple = (next()?, next()?, next()?);
+    if parts.next().is_some() {
+        return Err(invalid());
+    }
+    Ok(tuple)
+}
+
+#[test]
+fn compares_release_versions_numerically() {
+    assert!(version_tuple("1.10.0").unwrap() > version_tuple("1.9.99").unwrap());
+    assert!(version_tuple("1.2.10").unwrap() > version_tuple("1.2.9").unwrap());
+    assert!(version_tuple("1.2").is_err());
+    assert!(version_tuple("1.2.3.4").is_err());
+}
+
+#[tauri::command]
+async fn check_for_updates() -> Result<UpdateCheckResult, String> {
+    #[derive(serde::Deserialize)]
+    struct Release {
+        tag_name: String,
+    }
+
+    tauri::async_runtime::spawn_blocking(|| {
+        let release: Release = ureq::get("https://api.github.com/repos/blueshadow62/munjigi/releases/latest")
+            .timeout(Duration::from_secs(10))
+            .set("User-Agent", "Munjigi-Updater/1.2")
+            .call()
+            .map_err(|e| e.to_string())?
+            .into_json()
+            .map_err(|e| e.to_string())?;
+        let current = env!("CARGO_PKG_VERSION");
+        let latest = release.tag_name.strip_prefix('v').unwrap_or(&release.tag_name);
+        Ok(UpdateCheckResult {
+            current_version: current.into(),
+            latest_version: latest.into(),
+            update_available: version_tuple(latest)? > version_tuple(current)?,
+            release_url: RELEASE_URL.into(),
+            checked_at: chrono::Utc::now().to_rfc3339(),
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 const TRUSTED_URLS: &[&str] = &[
+    RELEASE_URL,
+    "https://github.com/blueshadow62/munjigi/releases",
     "https://code.claude.com/docs/en/overview",
     "https://claude.ai/login",
     "https://github.com/openai/codex",
@@ -648,6 +706,7 @@ pub fn run() {
             get_policy,
             set_policy,
             chat_with_ai,
+            check_for_updates,
             open_trusted_url,
             install_agent_hook,
             uninstall_agent_hook,

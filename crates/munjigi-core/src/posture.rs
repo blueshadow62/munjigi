@@ -42,43 +42,53 @@ fn collect_windows_posture(map: &mut BTreeMap<String, String>) {
         .unwrap_or("unknown");
     map.insert("uac".to_string(), uac.to_string());
 
-    // 2. Windows Firewall (StandardProfile) via reg.exe
-    let fw = Command::new("reg")
-        .args([
-            "query",
-            r"HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile",
-            "/v",
-            "EnableFirewall",
-        ])
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
-        .ok()
-        .and_then(|o| String::from_utf8(o.stdout).ok())
-        .map(|s| if s.contains("0x1") { "enabled" } else { "disabled" })
-        .unwrap_or("unknown");
-    map.insert("firewall".to_string(), fw.to_string());
-
-    // 3. Windows Defender Real-Time Protection via reg.exe (absence of DisableRealtimeMonitoring=1 => enabled)
-    let def_reg = Command::new("reg")
-        .args([
-            "query",
-            r"HKLM\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection",
-            "/v",
-            "DisableRealtimeMonitoring",
-        ])
-        .creation_flags(CREATE_NO_WINDOW)
-        .output();
-    let defender = match def_reg {
-        Ok(o) if o.status.success() => {
-            let s = String::from_utf8_lossy(&o.stdout);
-            if s.contains("0x1") { "disabled" } else { "enabled" }
+    // Query readable keys so a missing default can be distinguished from access errors.
+    let query = |key: &str, name: &str| -> Option<String> {
+        let output = Command::new("reg.exe")
+            .args(["query", key])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .ok()?;
+        if !output.status.success() {
+            return None;
         }
-        Ok(_) => "enabled", // Key absent means default-on in Windows Defender
-        Err(_) => "unknown",
+        let text = String::from_utf8_lossy(&output.stdout);
+        for line in text.lines() {
+            let mut fields = line.split_whitespace();
+            if fields.next().is_some_and(|field| field.eq_ignore_ascii_case(name)) {
+                fields.next()?;
+                return Some(fields.next()?.to_ascii_lowercase());
+            }
+        }
+        Some(String::new())
     };
-    map.insert("defender".to_string(), defender.to_string());
+    let firewall = query(
+        r"HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile",
+        "EnableFirewall",
+    );
+    let defender = query(
+        r"HKLM\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection",
+        "DisableRealtimeMonitoring",
+    );
+    let smart_policy = query(
+        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\System",
+        "EnableSmartScreen",
+    );
+    let smart = smart_policy.filter(|v| !v.is_empty()).or_else(|| {
+        query(
+            r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer",
+            "SmartScreenEnabled",
+        )
+    });
+    for (name, value) in [
+        ("firewall", firewall),
+        ("defender", defender),
+        ("smartscreen", smart),
+    ] {
+        map.insert(name.into(), posture_state(name, value.as_deref()).into());
+    }
 
-    // 4. Current-user Startup items count via reg.exe
+    // Current-user Startup items count via reg.exe
     let startup_count = Command::new("reg")
         .args([
             "query",
@@ -109,9 +119,11 @@ fn collect_macos_posture(map: &mut BTreeMap<String, String>) {
         .map(|o| {
             let s = String::from_utf8_lossy(&o.stdout);
             if s.contains("assessments enabled") {
-                "enabled"
+                "ok"
+            } else if s.contains("assessments disabled") {
+                "attention"
             } else {
-                "disabled"
+                "unknown"
             }
         })
         .unwrap_or("unknown");
@@ -134,4 +146,29 @@ fn collect_macos_posture(map: &mut BTreeMap<String, String>) {
     map.insert("firewall".to_string(), "unknown".to_string());
     map.insert("startup_items".to_string(), "0".to_string());
     map.insert("scheduled_tasks".to_string(), "ok".to_string());
+}
+
+#[cfg(any(windows, test))]
+fn posture_state(name: &str, value: Option<&str>) -> &'static str {
+    match (name, value) {
+        ("defender", Some("" | "0x0")) => "ok",
+        ("defender", Some("0x1")) => "attention",
+        ("firewall" | "smartscreen", Some("0x1")) => "ok",
+        ("firewall" | "smartscreen", Some("0x0")) => "attention",
+        ("smartscreen", Some("warn" | "requireadmin" | "on")) => "ok",
+        ("smartscreen", Some("off")) => "attention",
+        _ => "unknown",
+    }
+}
+
+#[test]
+fn maps_windows_settings_to_card_states() {
+    assert_eq!(posture_state("defender", Some("0x1")), "attention");
+    assert_eq!(posture_state("defender", Some("")), "ok");
+    assert_eq!(posture_state("firewall", Some("0x1")), "ok");
+    assert_eq!(posture_state("firewall", Some("0x0")), "attention");
+    assert_eq!(posture_state("smartscreen", Some("requireadmin")), "ok");
+    assert_eq!(posture_state("smartscreen", Some("off")), "attention");
+    assert_eq!(posture_state("smartscreen", Some("")), "unknown");
+    assert_eq!(posture_state("defender", None), "unknown");
 }

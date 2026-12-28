@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import { isLocale, MESSAGES } from "./i18n";
 import fixtures from "../../../fixtures/scenarios.json";
 import {
@@ -786,6 +787,13 @@ const handlers: CommandHandlers = {
     };
   },
   get_atr_rule_count: () => DEMO_ATR_RULE_COUNT,
+  check_for_updates: () => ({
+    currentVersion: version,
+    latestVersion: version,
+    updateAvailable: false,
+    releaseUrl: "https://github.com/blueshadow62/munjigi/releases/latest",
+    checkedAt: new Date().toISOString(),
+  }),
   get_pc_posture: () => ({
     defender: "ok",
     firewall: "ok",

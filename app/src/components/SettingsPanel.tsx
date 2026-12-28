@@ -1,9 +1,12 @@
+import { useMutation } from "@tanstack/react-query";
+import { version } from "../../package.json";
+import { ipc } from "../lib/ipc";
 import { CircleCheck, CircleHelp, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import { usePatchPolicy, usePcPosture, usePolicy } from "../lib/queries";
 import { LanguageSelect } from "./LanguageSelect";
 import { SafeTextView } from "./SafeTextView";
-import { LoadError, Loading, Section } from "./ui";
+import { Button, LoadError, Loading, Section } from "./ui";
 
 export function SettingsPanel() {
   const { t } = useI18n();
@@ -20,6 +23,7 @@ export function SettingsPanel() {
           </label>
           <LanguageSelect id="locale" className="field w-44! py-1 shrink-0" />
         </div>
+        <VersionRow />
         {policy.isPending ? (
           <div className="px-(--card-padding)">
             <Loading />
@@ -73,6 +77,41 @@ export function SettingsPanel() {
         )}
       </div>
     </Section>
+  );
+}
+
+function VersionRow() {
+  const { t } = useI18n();
+  const check = useMutation({ mutationFn: ipc.checkForUpdates });
+  const open = useMutation({ mutationFn: ipc.openTrustedUrl });
+  const result = check.data;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 p-(--card-padding)">
+      <div>
+        <p className="font-semibold">{t("settings.version")} v{version}</p>
+        <div role="status" className="text-(length:--font-size-body-sm) text-ink-soft">
+          {check.isError && t("settings.update.error")}
+          {result && (result.updateAvailable
+            ? t("settings.update.available", { version: result.latestVersion })
+            : t("settings.update.latest"))}
+          {open.isError && <p>{t("settings.update.openError")}</p>}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button busy={check.isPending} onClick={() => {
+          open.reset();
+          check.mutate();
+        }}>
+          {t("settings.update.check")}
+        </Button>
+        {result?.updateAvailable && (
+          <Button busy={open.isPending} onClick={() => open.mutate(result.releaseUrl)}>
+            {t("settings.update.open")}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }
 

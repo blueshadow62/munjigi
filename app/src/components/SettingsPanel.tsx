@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { version } from "../../package.json";
 import { ipc } from "../lib/ipc";
 import { CircleCheck, CircleHelp, TriangleAlert, type LucideIcon } from "lucide-react";
@@ -122,10 +123,31 @@ const POSTURE: Record<PostureState, { icon: LucideIcon; className: string }> = {
   unknown: { icon: CircleHelp, className: "text-ink-soft" },
   ok: { icon: CircleCheck, className: "text-teal-deep" },
 };
+const FOCUS_RECHECK_DELAY_MS = 800;
 
 export function PcPostureCard() {
   const { t, formatNumber } = useI18n();
   const posture = usePcPosture();
+  const openSettings = useMutation({ mutationFn: ipc.openSecuritySettings });
+  const { refetch } = posture;
+  useEffect(() => {
+    let timer: number | undefined;
+    const recheck = () => {
+      window.clearTimeout(timer);
+      // 점검은 몇 초 걸릴 수 있어 진행 중이면 새로 시작하지 않는다.
+      timer = window.setTimeout(() => void refetch({ cancelRefetch: false }), FOCUS_RECHECK_DELAY_MS);
+    };
+    window.addEventListener("focus", recheck);
+    return () => {
+      window.removeEventListener("focus", recheck);
+      window.clearTimeout(timer);
+    };
+  }, [refetch]);
+  // 설정 창 주소는 Windows 전용이다.
+  const canOpenSettings = posture.data?.os !== "macos";
+  // Home에는 BitLocker 화면이 없고, 상태를 못 읽는 PC에는 장치 암호화 화면도 없을 수 있다.
+  const homeWithoutEncryption = (id: string, state: PostureState) =>
+    id === "disk_encryption" && state === "unknown" && posture.data?.windows_home === "true";
   // 백엔드가 보내지 않은 항목은 정상으로 추정하지 않고 '확인 불가'로 둔다.
   const checks = CHECKS.map((id) => {
     const value = posture.data?.[id];
@@ -143,25 +165,56 @@ export function PcPostureCard() {
         <LoadError error={posture.error} onRetry={() => void posture.refetch()} />
       ) : (
         <div className="rounded-(--radius-card) border border-line bg-(--color-bg-surface)">
-          <p className="border-b border-line px-(--card-padding) py-3 font-semibold">
-            {t("pc.summary", {
-              attention: count("attention"),
-              unknown: count("unknown"),
-              ok: count("ok"),
-            })}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-(--card-padding) py-3">
+            <p role="status" className="font-semibold">
+              {t("pc.summary", {
+                attention: count("attention"),
+                unknown: count("unknown"),
+                ok: count("ok"),
+              })}
+            </p>
+            <Button busy={posture.isFetching} onClick={() => void posture.refetch()}>
+              {t("pc.recheck")}
+            </Button>
+          </div>
+          {openSettings.isError && (
+            <p role="alert" className="px-(--card-padding) py-2 text-(length:--font-size-body-sm) text-amber-deep">
+              {t("pc.open_error")}
+            </p>
+          )}
           <ul className="divide-y divide-line">
             {checks.map(({ id, state }) => {
               const { icon: Icon, className } = POSTURE[state];
               return (
                 <li key={id} className="flex items-center justify-between gap-4 px-(--card-padding) py-2">
-                  <span>{t(`pc.${id}`)}</span>
-                  <span
-                    className={`inline-flex shrink-0 items-center gap-1.5 font-semibold ${className}`}
-                  >
-                    <Icon size={16} aria-hidden="true" />
-                    {t(`pc.${state}`)}
-                  </span>
+                  <div>
+                    <span>{t(`pc.${id}`)}</span>
+                    {state === "unknown" && (
+                      <p className="text-(length:--font-size-body-sm) text-ink-soft">
+                        {t(
+                          homeWithoutEncryption(id, state)
+                            ? "pc.disk_encryption.hint_home"
+                            : id === "disk_encryption"
+                              ? "pc.disk_encryption.hint"
+                              : "pc.unknown.hint",
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className={`inline-flex items-center gap-1.5 font-semibold ${className}`}>
+                      <Icon size={16} aria-hidden="true" />
+                      {t(`pc.${state}`)}
+                    </span>
+                    {state !== "ok" && canOpenSettings && !homeWithoutEncryption(id, state) && (
+                      <Button
+                        aria-label={`${t(`pc.${id}`)}: ${t("pc.open_settings")}`}
+                        onClick={() => openSettings.mutate(id)}
+                      >
+                        {t("pc.open_settings")}
+                      </Button>
+                    )}
+                  </div>
                 </li>
               );
             })}

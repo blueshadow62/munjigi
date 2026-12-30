@@ -76,6 +76,8 @@ export interface Commands {
   get_atr_rule_count: { args: Record<string, never>; result: number };
   check_for_updates: { args: Record<string, never>; result: UpdateCheckResult };
   get_pc_posture: { args: Record<string, never>; result: Record<string, string> };
+  /** 점검 항목 이름만 받는다. 열 설정 주소는 백엔드에 고정돼 있다. */
+  open_security_settings: { args: { check: string }; result: null };
 }
 
 export type CommandName = keyof Commands;
@@ -168,6 +170,7 @@ export const ipc = {
   getAtrRuleCount: () => call("get_atr_rule_count", {}),
   checkForUpdates: () => call("check_for_updates", {}),
   getPcPosture: () => call("get_pc_posture", {}),
+  openSecuritySettings: (check: string) => call("open_security_settings", { check }),
 };
 
 export type DemoScenario = "review" | "normal" | "degraded" | "paused" | "disabled" | "offline";

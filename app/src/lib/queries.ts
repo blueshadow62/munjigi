@@ -25,7 +25,9 @@ export const useIncidents = () =>
 export const useIncident = (id: string) =>
   useQuery({ queryKey: ["incident", id], queryFn: () => ipc.getIncident(id) });
 export const usePolicy = () => useQuery({ queryKey: ["policy"], queryFn: ipc.getPolicy });
-export const usePcPosture = () => useQuery({ queryKey: ["posture"], queryFn: ipc.getPcPosture });
+// 창 복귀 시 재점검은 카드가 debounce를 두고 직접 한다.
+export const usePcPosture = () =>
+  useQuery({ queryKey: ["posture"], queryFn: ipc.getPcPosture, refetchOnWindowFocus: false });
 export const useQuarantined = () =>
   useQuery({ queryKey: ["quarantined"], queryFn: ipc.listQuarantined });
 // 조회할 때마다 AI CLI를 세 번 실행하므로 자주 다시 읽지 않는다.

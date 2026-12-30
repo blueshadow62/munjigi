@@ -514,6 +514,85 @@ fn rejects_untrusted_urls() {
     }
 }
 
+/// Fixed (program or URI, parameters) pairs per posture check, tried in order.
+#[cfg(any(windows, test))]
+fn security_settings_targets(check: &str) -> Option<&'static [(&'static str, &'static str)]> {
+    Some(match check {
+        "defender" => &[("windowsdefender://threatsettings", ""), ("ms-settings:windowsdefender", "")],
+        "firewall" => &[("windowsdefender://network", ""), ("ms-settings:windowsdefender", "")],
+        "smartscreen" => &[("windowsdefender://appbrowser", ""), ("ms-settings:windowsdefender", "")],
+        "windows_update" => &[("ms-settings:windowsupdate", "")],
+        "disk_encryption" => &[
+            ("ms-settings:deviceencryption", ""),
+            ("control.exe", "/name Microsoft.BitLockerDriveEncryption"),
+        ],
+        _ => return None,
+    })
+}
+
+#[cfg(target_os = "windows")]
+fn shell_open(file: &str, params: &str) -> bool {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(
+            hwnd: isize,
+            operation: *const u16,
+            file: *const u16,
+            parameters: *const u16,
+            directory: *const u16,
+            show: i32,
+        ) -> isize;
+    }
+    let wide = |s: &std::ffi::OsStr| s.encode_wide().chain(Some(0)).collect::<Vec<u16>>();
+    // A bare program name would be searched for outside System32 first.
+    let file = if file == "control.exe" {
+        PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into()))
+            .join("System32")
+            .join(file)
+            .into_os_string()
+    } else {
+        file.into()
+    };
+    let file = wide(&file);
+    let params = wide(params.as_ref());
+    const SW_SHOWNORMAL: i32 = 1;
+    // SAFETY: both strings are NUL-terminated and outlive the call; other pointers are null.
+    let result = unsafe {
+        ShellExecuteW(0, std::ptr::null(), file.as_ptr(), params.as_ptr(), std::ptr::null(), SW_SHOWNORMAL)
+    };
+    result > 32
+}
+
+#[tauri::command]
+fn open_security_settings(check: String) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let targets = security_settings_targets(&check).ok_or("unknown_security_check")?;
+        if targets.iter().any(|(file, params)| shell_open(file, params)) {
+            Ok(())
+        } else {
+            Err("settings_open_failed".into())
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = check;
+        Err("unsupported_os".into())
+    }
+}
+
+#[test]
+fn settings_targets_are_limited_to_known_checks() {
+    assert_eq!(
+        security_settings_targets("windows_update"),
+        Some(&[("ms-settings:windowsupdate", "")][..])
+    );
+    for check in ["", "ms-settings:windowsupdate", "calc.exe", "Defender"] {
+        assert_eq!(security_settings_targets(check), None);
+    }
+}
+
 #[tauri::command]
 fn install_agent_hook(agent_id: String, strict_mode: bool) -> Result<String, String> {
     let _invalidate = InvalidateInventoryOnDrop;
@@ -720,7 +799,8 @@ pub fn run() {
             scan_exposed_secrets,
             redact_secrets_in_config,
             get_atr_rule_count,
-            get_pc_posture
+            get_pc_posture,
+            open_security_settings
         ])
         .run(tauri::generate_context!())
         .expect("error while running Munjigi application");

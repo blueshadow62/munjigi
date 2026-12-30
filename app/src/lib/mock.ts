@@ -801,6 +801,7 @@ const handlers: CommandHandlers = {
     windows_update: "ok",
     disk_encryption: "unknown",
   }),
+  open_security_settings: () => null,
 };
 
 export async function runMock<C extends CommandName>(
